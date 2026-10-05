@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SourceGrader.Api/SourceGrader.Api.csproj" />
+    <Project Path="src/SourceGrader.Core/SourceGrader.Core.csproj" />
+    <Project Path="src/SourceGrader.Data/SourceGrader.Data.csproj" />
+  </Folder>
+</Solution>
