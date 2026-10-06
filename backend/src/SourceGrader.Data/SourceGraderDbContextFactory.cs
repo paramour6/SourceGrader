@@ -8,8 +8,10 @@ public class SourceGraderDbContextFactory : IDesignTimeDbContextFactory<SourceGr
 {
     public SourceGraderDbContext CreateDbContext(string[] args)
     {
+        DotNetEnv.Env.TraversePath().NoClobber().Load();
+
         var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__Default")
-            ?? "Host=localhost;Port=5432;Database=sourcegrader;Username=postgres;Password=postgres";
+            ?? throw new InvalidOperationException("ConnectionStrings__Default is not set. Create backend/.env (see .env.example).");
 
         var options = new DbContextOptionsBuilder<SourceGraderDbContext>()
             .UseNpgsql(connectionString)

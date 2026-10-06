@@ -1,6 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using SourceGrader.Data;
 
+// Finds the nearest .env walking up from the working directory; env vars override appsettings.
+DotNetEnv.Env.TraversePath().NoClobber().Load();
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
