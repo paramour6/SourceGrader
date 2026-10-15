@@ -1,0 +1,36 @@
+using Microsoft.EntityFrameworkCore;
+using SourceGrader.Core.Entities;
+using SourceGrader.Core.Repositories;
+
+namespace SourceGrader.Data.Repositories;
+
+public class AssignmentRepository(SourceGraderDbContext context) : Repository<Assignment>(context), IAssignmentRepository
+{
+    public async Task<Assignment?> GetWithRubricAsync(int id, CancellationToken cancellationToken = default)
+        => await Set
+            .Include(a => a.Course)
+            .Include(a => a.Rubric)
+                .ThenInclude(r => r!.Criteria)
+            .FirstOrDefaultAsync(a => a.Id == id, cancellationToken);
+
+    public async Task<IReadOnlyList<Assignment>> GetByCourseIdAsync(int courseId, CancellationToken cancellationToken = default)
+        => await Set.AsNoTracking().Where(a => a.CourseId == courseId).OrderBy(a => a.EndDate).ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<Assignment>> GetByStudentIdAsync(int studentId, CancellationToken cancellationToken = default)
+        => await Set.AsNoTracking()
+            .Where(a => a.Course.StudentCourses.Any(sc => sc.StudentId == studentId))
+            .OrderBy(a => a.EndDate)
+            .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<Assignment>> GetEndedAsync(int? courseId = null, CancellationToken cancellationToken = default)
+    {
+        var now = DateTime.UtcNow;
+        var query = Set.AsNoTracking().Where(a => a.EndDate <= now);
+        if (courseId is not null)
+        {
+            query = query.Where(a => a.CourseId == courseId);
+        }
+
+        return await query.OrderBy(a => a.EndDate).ToListAsync(cancellationToken);
+    }
+}
