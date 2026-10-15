@@ -12,7 +12,12 @@ public interface IAssignmentRepository : IRepository<Assignment>
     Task<IReadOnlyList<Assignment>> GetByStudentIdAsync(int studentId, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Gets assignments whose end date has passed (ready for review).
+    /// Gets assignments whose end date has passed (ready for review), optionally for one course and/or one instructor's courses.
     /// </summary>
-    Task<IReadOnlyList<Assignment>> GetEndedAsync(int? courseId = null, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<Assignment>> GetEndedAsync(int? courseId = null, int? instructorId = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Whether the rubric is already attached to an assignment other than <paramref name="excludeAssignmentId"/>.
+    /// </summary>
+    Task<bool> IsRubricInUseAsync(int rubricId, int? excludeAssignmentId = null, CancellationToken cancellationToken = default);
 }

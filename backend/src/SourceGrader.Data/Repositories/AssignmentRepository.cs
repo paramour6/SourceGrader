@@ -22,7 +22,7 @@ public class AssignmentRepository(SourceGraderDbContext context) : Repository<As
             .OrderBy(a => a.EndDate)
             .ToListAsync(cancellationToken);
 
-    public async Task<IReadOnlyList<Assignment>> GetEndedAsync(int? courseId = null, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<Assignment>> GetEndedAsync(int? courseId = null, int? instructorId = null, CancellationToken cancellationToken = default)
     {
         var now = DateTime.UtcNow;
         var query = Set.AsNoTracking().Where(a => a.EndDate <= now);
@@ -31,6 +31,14 @@ public class AssignmentRepository(SourceGraderDbContext context) : Repository<As
             query = query.Where(a => a.CourseId == courseId);
         }
 
+        if (instructorId is not null)
+        {
+            query = query.Where(a => a.Course.InstructorId == instructorId);
+        }
+
         return await query.OrderBy(a => a.EndDate).ToListAsync(cancellationToken);
     }
+
+    public async Task<bool> IsRubricInUseAsync(int rubricId, int? excludeAssignmentId = null, CancellationToken cancellationToken = default)
+        => await Set.AnyAsync(a => a.RubricId == rubricId && a.Id != excludeAssignmentId, cancellationToken);
 }
