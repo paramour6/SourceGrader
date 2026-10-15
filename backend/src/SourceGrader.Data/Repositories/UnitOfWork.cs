@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using SourceGrader.Core.Repositories;
 
 namespace SourceGrader.Data.Repositories;
@@ -12,8 +14,17 @@ public class UnitOfWork(SourceGraderDbContext context) : IUnitOfWork
     public IFeedbackRepository Feedbacks { get; } = new FeedbackRepository(context);
     public IGradedAssignmentRepository GradedAssignments { get; } = new GradedAssignmentRepository(context);
 
-    public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
-        => context.SaveChangesAsync(cancellationToken);
+    public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await context.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } pg)
+        {
+            throw new UniqueConstraintViolationException(pg.ConstraintName, ex);
+        }
+    }
 
     public async Task<T> ExecuteInTransactionAsync<T>(Func<CancellationToken, Task<T>> action, CancellationToken cancellationToken = default)
     {
