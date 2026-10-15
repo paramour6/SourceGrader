@@ -4,4 +4,7 @@
     <Project Path="src/SourceGrader.Core/SourceGrader.Core.csproj" />
     <Project Path="src/SourceGrader.Data/SourceGrader.Data.csproj" />
   </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="Tests/SourceGrader.Tests/SourceGrader.Tests.csproj" />
+  </Folder>
 </Solution>
