@@ -22,4 +22,10 @@ public class SubmissionRepository(SourceGraderDbContext context) : Repository<Su
             .Where(s => s.StudentId == studentId)
             .OrderByDescending(s => s.Date)
             .ToListAsync(cancellationToken);
+
+    public async Task<bool> AnyForAssignmentAsync(int assignmentId, CancellationToken cancellationToken = default)
+        => await Set.AnyAsync(s => s.AssignmentId == assignmentId, cancellationToken);
+
+    public async Task<bool> AnyForStudentAsync(int studentId, CancellationToken cancellationToken = default)
+        => await Set.AnyAsync(s => s.StudentId == studentId, cancellationToken);
 }

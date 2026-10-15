@@ -2,6 +2,10 @@ using SourceGrader.Core.Entities;
 
 namespace SourceGrader.Api.Services;
 
+/// <remarks>
+/// Instructor-only operations take the acting <c>instructorId</c> and throw
+/// <see cref="Exceptions.ForbiddenException"/> if the course belongs to someone else.
+/// </remarks>
 public interface ICourseService
 {
     Task<IReadOnlyList<Course>> GetAllAsync(CancellationToken cancellationToken = default);
@@ -10,9 +14,16 @@ public interface ICourseService
     Task<IReadOnlyList<Course>> GetForStudentAsync(int studentId, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<User>> GetStudentsAsync(int courseId, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Creates a course for <see cref="Course.InstructorId"/>. A unique join code is generated if <see cref="Course.Code"/> is blank.
+    /// </summary>
     Task<Course> CreateAsync(Course course, CancellationToken cancellationToken = default);
-    Task UpdateAsync(Course course, CancellationToken cancellationToken = default);
-    Task DeleteAsync(int id, CancellationToken cancellationToken = default);
+    Task<Course> UpdateAsync(int instructorId, Course course, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Deletes a course (and its enrollments). Courses that still have assignments cannot be deleted.
+    /// </summary>
+    Task DeleteAsync(int instructorId, int id, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Enrolls a student in the course matching the given course code.
