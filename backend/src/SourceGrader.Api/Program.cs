@@ -1,5 +1,7 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SourceGrader.Api.Services;
+using SourceGrader.Core.Entities;
 using SourceGrader.Core.Repositories;
 using SourceGrader.Data;
 using SourceGrader.Data.Repositories;
@@ -15,6 +17,7 @@ builder.Services.AddDbContext<SourceGraderDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
 
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ICourseService, CourseService>();
