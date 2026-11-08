@@ -51,6 +51,20 @@ public class CourseRepositoryTests(DatabaseFixture fixture) : RepositoryTestBase
     }
 
     [Fact]
+    public async Task CourseQueries_IncludeInstructor()
+    {
+        var instructor = await Seed.UserAsync(Context, UserRole.Instructor);
+        var student = await Seed.UserAsync(Context);
+        var course = await Seed.CourseAsync(Context, instructor);
+        await Seed.EnrollAsync(Context, course, student);
+
+        Assert.Equal(instructor.Id, (await Repo.GetWithInstructorAsync(course.Id))!.Instructor.Id);
+        Assert.Null(await Repo.GetWithInstructorAsync(course.Id + 1000));
+        Assert.Equal(instructor.Id, Assert.Single(await Repo.GetByInstructorIdAsync(instructor.Id)).Instructor.Id);
+        Assert.Equal(instructor.Id, Assert.Single(await Repo.GetByStudentIdAsync(student.Id)).Instructor.Id);
+    }
+
+    [Fact]
     public async Task IsEnrolledAsync_ReflectsEnrollment()
     {
         var instructor = await Seed.UserAsync(Context, UserRole.Instructor);

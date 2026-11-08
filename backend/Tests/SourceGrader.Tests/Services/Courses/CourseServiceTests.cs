@@ -40,6 +40,65 @@ public class CourseServiceTests : ServiceTestBase
     private static Course NewCourse(string? code = null, string name = "Intro to Testing")
         => new() { Name = name, Description = "  Desc ", Code = code!, InstructorId = InstructorId };
 
+    #region GetForUserAsync
+
+    private Course SetupCourseWithInstructor(int instructorId = InstructorId)
+    {
+        var course = Make.Course(instructorId, "ABC123");
+        course.Id = CourseId;
+        Courses.Setup(r => r.GetWithInstructorAsync(CourseId, Ct)).ReturnsAsync(course);
+        return course;
+    }
+
+    [Fact]
+    public async Task GetForUserAsync_OwningInstructor_ReturnsCourse()
+    {
+        SetupUser(InstructorId, UserRole.Instructor);
+        var course = SetupCourseWithInstructor();
+
+        Assert.Same(course, await _service.GetForUserAsync(InstructorId, CourseId));
+    }
+
+    [Fact]
+    public async Task GetForUserAsync_OtherInstructor_ThrowsForbidden()
+    {
+        SetupUser(99, UserRole.Instructor);
+        SetupCourseWithInstructor();
+
+        await Assert.ThrowsAsync<ForbiddenException>(() => _service.GetForUserAsync(99, CourseId));
+    }
+
+    [Fact]
+    public async Task GetForUserAsync_EnrolledStudent_ReturnsCourse()
+    {
+        SetupUser(StudentId, UserRole.Student);
+        var course = SetupCourseWithInstructor();
+        Courses.Setup(r => r.IsEnrolledAsync(CourseId, StudentId, Ct)).ReturnsAsync(true);
+
+        Assert.Same(course, await _service.GetForUserAsync(StudentId, CourseId));
+    }
+
+    [Fact]
+    public async Task GetForUserAsync_NotEnrolledStudent_ThrowsForbidden()
+    {
+        SetupUser(StudentId, UserRole.Student);
+        SetupCourseWithInstructor();
+        Courses.Setup(r => r.IsEnrolledAsync(CourseId, StudentId, Ct)).ReturnsAsync(false);
+
+        await Assert.ThrowsAsync<ForbiddenException>(() => _service.GetForUserAsync(StudentId, CourseId));
+    }
+
+    [Fact]
+    public async Task GetForUserAsync_UnknownCourse_ThrowsNotFound()
+    {
+        SetupUser(InstructorId, UserRole.Instructor);
+        Courses.Setup(r => r.GetWithInstructorAsync(CourseId, Ct)).ReturnsAsync((Course?)null);
+
+        await Assert.ThrowsAsync<NotFoundException>(() => _service.GetForUserAsync(InstructorId, CourseId));
+    }
+
+    #endregion
+
     #region Reads
 
     [Fact]

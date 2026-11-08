@@ -8,6 +8,13 @@ namespace SourceGrader.Api.Services;
 /// </remarks>
 public interface ICourseService
 {
+    /// <summary>
+    /// Gets a course for a signed in user.
+    /// Throws a NotFoundException if it does not exist and
+    /// a ForbiddenException if the user has no access to it.
+    /// </summary>
+    Task<Course> GetForUserAsync(int userId, int courseId, CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<Course>> GetAllAsync(CancellationToken cancellationToken = default);
     Task<Course?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<Course>> GetForInstructorAsync(int instructorId, CancellationToken cancellationToken = default);
@@ -15,7 +22,7 @@ public interface ICourseService
     Task<IReadOnlyList<User>> GetStudentsAsync(int courseId, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Creates a course for <see cref="Course.InstructorId"/>. A unique join code is generated if <see cref="Course.Code"/> is blank.
+    /// Creates a course. A unique join code is generated if the course code is blank.
     /// </summary>
     Task<Course> CreateAsync(Course course, CancellationToken cancellationToken = default);
     Task<Course> UpdateAsync(int instructorId, Course course, CancellationToken cancellationToken = default);

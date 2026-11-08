@@ -4,6 +4,10 @@ namespace SourceGrader.Core.Repositories;
 
 public interface ICourseRepository : IRepository<Course>
 {
+    /// <summary>
+    /// Gets a course with its instructor.
+    /// </summary>
+    Task<Course?> GetWithInstructorAsync(int id, CancellationToken cancellationToken = default);
     Task<Course?> GetByCodeAsync(string code, CancellationToken cancellationToken = default);
     Task<bool> CodeExistsAsync(string code, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<Course>> GetByInstructorIdAsync(int instructorId, CancellationToken cancellationToken = default);

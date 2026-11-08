@@ -14,6 +14,20 @@ public class CourseService(IUnitOfWork unitOfWork, ILogger<CourseService> logger
     // Excludes look-alike characters (0/O, 1/I) since students type the code by hand.
     private const string CodeAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
+    public async Task<Course> GetForUserAsync(int userId, int courseId, CancellationToken cancellationToken = default)
+    {
+        var user = await unitOfWork.Users.GetByIdAsync(userId, cancellationToken)
+            ?? throw new NotFoundException($"User {userId} was not found.");
+        var course = await unitOfWork.Courses.GetWithInstructorAsync(courseId, cancellationToken)
+            ?? throw new NotFoundException($"Course {courseId} was not found.");
+
+        var hasAccess = user.Role == UserRole.Instructor
+            ? course.InstructorId == userId
+            : await unitOfWork.Courses.IsEnrolledAsync(courseId, userId, cancellationToken);
+
+        return hasAccess ? course : throw new ForbiddenException("You do not have access to this course.");
+    }
+
     public async Task<IReadOnlyList<Course>> GetAllAsync(CancellationToken cancellationToken = default)
         => await unitOfWork.Courses.GetAllAsync(cancellationToken);
 
