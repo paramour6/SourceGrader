@@ -1,0 +1,41 @@
+using Microsoft.AspNetCore.Identity;
+using SourceGrader.Core.Entities;
+
+namespace SourceGrader.Api.Auth;
+
+/// <summary>
+/// Password hasher service used to generate and verify password hashes.
+/// Uses BCrypt with a work factor of 12 for security.
+/// </summary>
+public class BCryptPasswordHasher : IPasswordHasher<User>
+{
+    public const int WorkFactor = 12;
+
+    public string HashPassword(User user, string password)
+        => BCrypt.Net.BCrypt.EnhancedHashPassword(password, WorkFactor);
+
+    public PasswordVerificationResult VerifyHashedPassword(User user, string hashedPassword, string providedPassword)
+    {
+        if (string.IsNullOrEmpty(hashedPassword) || string.IsNullOrEmpty(providedPassword))
+        {
+            return PasswordVerificationResult.Failed;
+        }
+
+        try
+        {
+            if (!BCrypt.Net.BCrypt.EnhancedVerify(providedPassword, hashedPassword))
+            {
+                return PasswordVerificationResult.Failed;
+            }
+
+            return BCrypt.Net.BCrypt.PasswordNeedsRehash(hashedPassword, WorkFactor)
+                ? PasswordVerificationResult.SuccessRehashNeeded
+                : PasswordVerificationResult.Success;
+        }
+        catch (BCrypt.Net.SaltParseException)
+        {
+            // Stored value is not a BCrypt hash.
+            return PasswordVerificationResult.Failed;
+        }
+    }
+}
