@@ -8,6 +8,11 @@ export class ApiError extends Error {
   }
 }
 
+/** Message to show the user for a failed request. */
+export function errorMessage(err: unknown, fallback = 'Something went wrong.') {
+  return err instanceof ApiError ? err.message : fallback
+}
+
 interface ProblemDetails {
   title?: string
   detail?: string
