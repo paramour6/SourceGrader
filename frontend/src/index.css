@@ -18,15 +18,58 @@ h2 { margin: 0; font-size: 1.15rem; }
   background: #1e3a8a;
   color: #fff;
 }
-.navbar-brand { font-weight: 700; font-size: 1.1rem; }
+.navbar-brand { font-weight: 700; font-size: 1.1rem; color: #fff; text-decoration: none; }
 .navbar-links { flex: 1; display: flex; gap: 1rem; }
 .navbar-links a { color: #fff; text-decoration: none; }
 .navbar-links a:hover { text-decoration: underline; }
 .navbar-user { display: flex; align-items: center; gap: 0.75rem; }
 
-.page { max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+.page { max-width: 1100px; margin: 2rem auto; padding: 0 1rem; }
+.narrow { max-width: 720px; }
+.page .card.narrow { max-width: 480px; }
 .stack { display: flex; flex-direction: column; gap: 1.5rem; }
 .auth-page { display: flex; justify-content: center; padding: 2rem 1rem; }
+.page-header { display: flex; align-items: center; justify-content: space-between; }
+.page-header h1 { margin: 0; }
+.button-row { display: flex; gap: 0.75rem; }
+
+.course-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+.course-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1.1rem;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+  color: inherit;
+  text-decoration: none;
+}
+.course-card:hover { box-shadow: 0 3px 8px rgb(0 0 0 / 0.18); }
+.course-card-description {
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.code-badge { font-family: ui-monospace, Consolas, monospace; font-weight: 600; background: #e0e7ff; color: #1e3a8a; padding: 0.1rem 0.5rem; border-radius: 4px; align-self: flex-start; }
+
+.course-layout { display: grid; grid-template-columns: 280px 1fr; gap: 1.5rem; align-items: start; }
+.course-main { min-width: 0; }
+.assignment-panel { display: flex; flex-direction: column; gap: 0.75rem; padding: 1rem; background: #fff; border-radius: 8px; box-shadow: 0 1px 3px rgb(0 0 0 / 0.12); }
+.assignment-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.assignment-list li { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; padding: 0.5rem 0.6rem; border: 1px solid #e5e7eb; border-radius: 6px; }
+.assignment-item { display: flex; flex-direction: column; min-width: 0; }
+.assignment-name { font-weight: 500; overflow-wrap: anywhere; }
+.assignment-item .muted { font-size: 0.8rem; }
+.roster { margin: 0; padding-left: 1.25rem; }
+.card p { margin: 0; }
+.card h1 { margin: 0; }
+
+@media (max-width: 720px) {
+  .course-layout { grid-template-columns: 1fr; }
+}
 
 .card {
   display: flex;
@@ -47,13 +90,14 @@ label.inline { flex-direction: row; align-items: center; gap: 0.4rem; font-weigh
 .row > label { flex: 1; }
 fieldset.role-picker { display: flex; gap: 1.25rem; border: 1px solid #d1d5db; border-radius: 6px; padding: 0.5rem 0.75rem; }
 
-input:not([type='radio']) {
+input:not([type='radio']), textarea {
   padding: 0.5rem 0.6rem;
   border: 1px solid #d1d5db;
   border-radius: 6px;
   font: inherit;
 }
-input:focus-visible, button:focus-visible { outline: 2px solid #2563eb; outline-offset: 1px; }
+textarea { resize: vertical; }
+input:focus-visible, textarea:focus-visible, button:focus-visible { outline: 2px solid #2563eb; outline-offset: 1px; }
 
 button {
   padding: 0.55rem 1rem;
@@ -68,6 +112,12 @@ button:hover:not(:disabled) { background: #1d4ed8; }
 button:disabled { opacity: 0.6; cursor: not-allowed; }
 button.button-secondary { background: transparent; border: 1px solid rgb(255 255 255 / 0.6); padding: 0.3rem 0.75rem; }
 button.button-secondary:hover:not(:disabled) { background: rgb(255 255 255 / 0.15); }
+button.button-plain { background: transparent; color: #374151; border: 1px solid #d1d5db; }
+button.button-plain:hover:not(:disabled) { background: #f3f4f6; }
+button.button-danger { background: #dc2626; }
+button.button-danger:hover:not(:disabled) { background: #b91c1c; }
+button.button-icon { background: transparent; color: #6b7280; padding: 0 0.4rem; font-size: 1.2rem; line-height: 1.2; }
+button.button-icon:hover:not(:disabled) { background: #fee2e2; color: #991b1b; }
 
 .error { margin: 0; padding: 0.5rem 0.75rem; background: #fee2e2; color: #991b1b; border-radius: 6px; }
 .notice { margin: 0; padding: 0.5rem 0.75rem; background: #dcfce7; color: #166534; border-radius: 6px; }

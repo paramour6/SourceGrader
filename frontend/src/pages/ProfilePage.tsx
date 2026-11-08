@@ -29,7 +29,7 @@ export function ProfilePage() {
 
   // Tokens carry the old username/email, so sign out and make the user log in again after any account change.
   return (
-    <div className="stack">
+    <div className="stack narrow">
       <h1>Profile</h1>
       <ProfileForm
         user={profile}

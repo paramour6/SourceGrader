@@ -7,8 +7,9 @@ export function Layout() {
   return (
     <>
       <nav className="navbar">
-        <span className="navbar-brand">SourceGrader</span>
+        <Link to="/" className="navbar-brand">SourceGrader</Link>
         <div className="navbar-links">
+          {user?.role === 'Student' && <Link to="/join">Join Course</Link>}
           <Link to="/profile">Profile</Link>
         </div>
         <div className="navbar-user">

@@ -41,3 +41,34 @@ export interface ChangePasswordRequest {
   currentPassword: string
   newPassword: string
 }
+
+export interface Course {
+  id: number
+  name: string
+  description: string
+  department: string | null
+  instructorName: string
+  code: string | null
+}
+
+export interface CreateCourseRequest {
+  name: string
+  description?: string
+  department?: string
+}
+
+export interface Assignment {
+  id: number
+  courseId: number
+  name: string
+  description: string
+  startDate: string
+  endDate: string
+}
+
+export interface CreateAssignmentRequest {
+  name: string
+  description?: string
+  startDate: string
+  endDate: string
+}

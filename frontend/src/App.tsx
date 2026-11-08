@@ -3,6 +3,8 @@ import { AuthProvider } from './auth/AuthProvider'
 import { RequireAuth } from './auth/RequireAuth'
 import { Layout } from './components/Layout'
 import { HomePage } from './pages/HomePage'
+import { CoursePage } from './pages/CoursePage'
+import { JoinCoursePage } from './pages/JoinCoursePage'
 import { LoginPage } from './pages/LoginPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { RegisterPage } from './pages/RegisterPage'
@@ -19,9 +21,11 @@ export default function App() {
             <Route element={<Layout />}>
               <Route index element={<HomePage />} />
               <Route path="profile" element={<ProfilePage />} />
-              {/* Role-specific routes go here, e.g.
-                  <Route element={<RequireAuth roles={['Instructor']} />}> create class </Route>
-                  <Route element={<RequireAuth roles={['Student']} />}> join class </Route> */}
+              <Route path="courses/:courseId" element={<CoursePage />} />
+              <Route element={<RequireAuth roles={['Student']} />}>
+                <Route path="join" element={<JoinCoursePage />} />
+              </Route>
+              {/* Instructor-only routes go in <RequireAuth roles={['Instructor']} /> */}
             </Route>
           </Route>
 
