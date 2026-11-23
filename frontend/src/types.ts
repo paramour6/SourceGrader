@@ -72,3 +72,10 @@ export interface CreateAssignmentRequest {
   startDate: string
   endDate: string
 }
+
+export interface Submission {
+  id: number
+  assignmentId: number
+  date: string
+  notes: string | null
+}

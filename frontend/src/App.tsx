@@ -3,6 +3,7 @@ import { AuthProvider } from './auth/AuthProvider'
 import { RequireAuth } from './auth/RequireAuth'
 import { Layout } from './components/Layout'
 import { HomePage } from './pages/HomePage'
+import { AssignmentPage } from './pages/AssignmentPage'
 import { CoursePage } from './pages/CoursePage'
 import { JoinCoursePage } from './pages/JoinCoursePage'
 import { LoginPage } from './pages/LoginPage'
@@ -21,7 +22,9 @@ export default function App() {
             <Route element={<Layout />}>
               <Route index element={<HomePage />} />
               <Route path="profile" element={<ProfilePage />} />
-              <Route path="courses/:courseId" element={<CoursePage />} />
+              <Route path="courses/:courseId" element={<CoursePage />}>
+                <Route path="assignments/:assignmentId" element={<AssignmentPage />} />
+              </Route>
               <Route element={<RequireAuth roles={['Student']} />}>
                 <Route path="join" element={<JoinCoursePage />} />
               </Route>

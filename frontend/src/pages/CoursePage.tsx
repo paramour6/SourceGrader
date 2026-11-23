@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { NavLink, Outlet, useNavigate, useParams } from 'react-router-dom'
 import { deleteAssignment, getCourseAssignments } from '../api/assignments'
 import { ApiError, errorMessage } from '../api/client'
 import { deleteCourse, getCourse, getCourseStudents, leaveCourse } from '../api/courses'
+import { getMySubmissions } from '../api/submissions'
 import { useAuth } from '../auth/useAuth'
 import { CreateAssignmentForm } from '../components/CreateAssignmentForm'
-import type { Assignment, Course, User } from '../types'
+import type { Assignment, Course, Submission, User } from '../types'
+import type { CourseContext } from './courseContext'
 
 export function CoursePage() {
   const { courseId } = useParams()
@@ -18,11 +20,13 @@ export function CoursePage() {
 function CourseView({ courseId }: { courseId: number }) {
   const { token, user, logout } = useAuth()
   const navigate = useNavigate()
+  const { assignmentId } = useParams()
   const isInstructor = user?.role === 'Instructor'
 
   const [course, setCourse] = useState<Course | null>(null)
   const [assignments, setAssignments] = useState<Assignment[]>([])
   const [students, setStudents] = useState<User[]>([])
+  const [submissions, setSubmissions] = useState<Submission[]>([])
   const [loadError, setLoadError] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [addingAssignment, setAddingAssignment] = useState(false)
@@ -34,12 +38,14 @@ function CourseView({ courseId }: { courseId: number }) {
       getCourse(token, courseId),
       getCourseAssignments(token, courseId),
       isInstructor ? getCourseStudents(token, courseId) : Promise.resolve([] as User[]),
+            isInstructor ? Promise.resolve([] as Submission[]) : getMySubmissions(token, courseId),
     ])
-      .then(([loadedCourse, loadedAssignments, loadedStudents]) => {
+            .then(([loadedCourse, loadedAssignments, loadedStudents, loadedSubmissions]) => {
         if (cancelled) return
         setCourse(loadedCourse)
         setAssignments(loadedAssignments)
         setStudents(loadedStudents)
+        setSubmissions(loadedSubmissions)
       })
       .catch((err: unknown) => {
         if (cancelled) return
@@ -85,6 +91,15 @@ function CourseView({ courseId }: { courseId: number }) {
     }, 'Unable to delete the assignment.')
   }
 
+  const submittedIds = new Set(submissions.map((s) => s.assignmentId))
+  const context: CourseContext = {
+    course,
+    assignments,
+    submissions,
+    onSubmitted: (submission) =>
+      setSubmissions((current) => [...current.filter((s) => s.assignmentId !== submission.assignmentId), submission]),
+  }
+
   return (
     <div className="course-layout">
       <aside className="assignment-panel">
@@ -95,10 +110,15 @@ function CourseView({ courseId }: { courseId: number }) {
           <ul className="assignment-list">
             {assignments.map((assignment) => (
               <li key={assignment.id}>
-                <div className="assignment-item">
+                <NavLink to={`assignments/${assignment.id}`} className="assignment-item">
                   <span className="assignment-name">{assignment.name}</span>
                   <span className="muted">Due {new Date(assignment.endDate).toLocaleString()}</span>
-                </div>
+                  {!isInstructor && (
+                    submittedIds.has(assignment.id)
+                      ? <span className="status-badge status-submitted">Submitted</span>
+                      : <span className="status-badge status-pending">Not submitted</span>
+                  )}
+                </NavLink>
                 {isInstructor && (
                   <button type="button" className="button-icon" aria-label={`Delete ${assignment.name}`} title="Delete assignment" onClick={() => handleDeleteAssignment(assignment)}>
                     ×
@@ -128,6 +148,7 @@ function CourseView({ courseId }: { courseId: number }) {
 
         {actionError && <p className="error" role="alert">{actionError}</p>}
 
+        {assignmentId ? <Outlet context={context} /> : <>
         <div className="card">
           <h1>{course.name}</h1>
           {course.department && <p className="muted">{course.department}</p>}
@@ -157,6 +178,7 @@ function CourseView({ courseId }: { courseId: number }) {
             )}
           </div>
         )}
+        </>}
       </section>
     </div>
   )

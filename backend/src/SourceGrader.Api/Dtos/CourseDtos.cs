@@ -31,6 +31,17 @@ public record AssignmentDto(
     DateTime StartDate,
     DateTime EndDate);
 
+public record SubmissionDto(
+    int Id,
+    int AssignmentId,
+    DateTime Date,
+    string? Notes);
+
+public class SubmitAssignmentRequest
+{
+    [MaxLength(2000)] public string? Notes { get; set; }
+}
+
 public class CreateAssignmentRequest
 {
     [Required] public string Name { get; set; } = string.Empty;
@@ -50,6 +61,12 @@ public static class CourseMapper
         course.Department,
         $"{course.Instructor.FirstName} {course.Instructor.LastName}".Trim(),
         includeCode ? course.Code : null);
+
+    public static SubmissionDto ToDto(this Submission submission) => new(
+        submission.Id,
+        submission.AssignmentId,
+        submission.Date,
+        submission.Notes);
 
     public static AssignmentDto ToDto(this Assignment assignment) => new(
         assignment.Id,
