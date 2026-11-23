@@ -1,5 +1,8 @@
 namespace SourceGrader.Core.Entities;
 
+/// <summary>
+/// A file-level, line-specific, or general comment left on a submission.
+/// </summary>
 public class Feedback
 {
     /// <summary>

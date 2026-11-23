@@ -4,11 +4,20 @@ using SourceGrader.Core.Repositories;
 
 namespace SourceGrader.Api.Services;
 
+/// <summary>
+/// Handles assignment creation, retrieval, update, and deletion, enforcing course ownership.
+/// </summary>
 public class AssignmentService(IUnitOfWork unitOfWork, ILogger<AssignmentService> logger) : IAssignmentService
 {
+    /// <summary>
+    /// Gets an assignment by id, or null if it does not exist.
+    /// </summary>
     public async Task<Assignment?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
         => await unitOfWork.Assignments.GetByIdAsync(id, cancellationToken);
 
+    /// <summary>
+    /// Gets the assignments of a course; throws NotFoundException if the course does not exist.
+    /// </summary>
     public async Task<IReadOnlyList<Assignment>> GetForCourseAsync(int courseId, CancellationToken cancellationToken = default)
     {
         if (!await unitOfWork.Courses.ExistsAsync(courseId, cancellationToken))
@@ -19,12 +28,21 @@ public class AssignmentService(IUnitOfWork unitOfWork, ILogger<AssignmentService
         return await unitOfWork.Assignments.GetByCourseIdAsync(courseId, cancellationToken);
     }
 
+    /// <summary>
+    /// Gets the assignments of the courses a student is enrolled in.
+    /// </summary>
     public async Task<IReadOnlyList<Assignment>> GetForStudentAsync(int studentId, CancellationToken cancellationToken = default)
         => await unitOfWork.Assignments.GetByStudentIdAsync(studentId, cancellationToken);
 
+    /// <summary>
+    /// Gets the instructor's assignments past their end date that are ready for review, optionally for one course.
+    /// </summary>
     public async Task<IReadOnlyList<Assignment>> GetReadyForReviewAsync(int instructorId, int? courseId = null, CancellationToken cancellationToken = default)
         => await unitOfWork.Assignments.GetEndedAsync(courseId, instructorId, cancellationToken);
 
+    /// <summary>
+    /// Creates an assignment in a course owned by the instructor. The end date must be after the start date.
+    /// </summary>
     public async Task<Assignment> CreateAsync(int instructorId, Assignment assignment, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(assignment);
@@ -49,6 +67,9 @@ public class AssignmentService(IUnitOfWork unitOfWork, ILogger<AssignmentService
         return newAssignment;
     }
 
+    /// <summary>
+    /// Updates name, description, dates and rubric. The course cannot be changed.
+    /// </summary>
     public async Task<Assignment> UpdateAsync(int instructorId, Assignment assignment, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(assignment);
@@ -89,6 +110,9 @@ public class AssignmentService(IUnitOfWork unitOfWork, ILogger<AssignmentService
         return existing;
     }
 
+    /// <summary>
+    /// Deletes an assignment that has no submissions.
+    /// </summary>
     public async Task DeleteAsync(int instructorId, int id, CancellationToken cancellationToken = default)
     {
         var assignment = await unitOfWork.Assignments.GetByIdAsync(id, cancellationToken)

@@ -5,6 +5,9 @@ using SourceGrader.Core.Repositories;
 
 namespace SourceGrader.Api.Services;
 
+/// <summary>
+/// Handles course management and student enrollment, including join code generation.
+/// </summary>
 public class CourseService(IUnitOfWork unitOfWork, ILogger<CourseService> logger) : ICourseService
 {
     private const int MaxCodeLength = 50;
@@ -14,6 +17,9 @@ public class CourseService(IUnitOfWork unitOfWork, ILogger<CourseService> logger
     // Excludes look-alike characters (0/O, 1/I) since students type the code by hand.
     private const string CodeAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
+    /// <summary>
+    /// Gets a course for a signed in user; throws if it does not exist or the user has no access to it.
+    /// </summary>
     public async Task<Course> GetForUserAsync(int userId, int courseId, CancellationToken cancellationToken = default)
     {
         var user = await unitOfWork.Users.GetByIdAsync(userId, cancellationToken)
@@ -28,18 +34,33 @@ public class CourseService(IUnitOfWork unitOfWork, ILogger<CourseService> logger
         return hasAccess ? course : throw new ForbiddenException("You do not have access to this course.");
     }
 
+    /// <summary>
+    /// Gets all courses.
+    /// </summary>
     public async Task<IReadOnlyList<Course>> GetAllAsync(CancellationToken cancellationToken = default)
         => await unitOfWork.Courses.GetAllAsync(cancellationToken);
 
+    /// <summary>
+    /// Gets a course by id, or null if it does not exist.
+    /// </summary>
     public async Task<Course?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
         => await unitOfWork.Courses.GetByIdAsync(id, cancellationToken);
 
+    /// <summary>
+    /// Gets the courses taught by an instructor.
+    /// </summary>
     public async Task<IReadOnlyList<Course>> GetForInstructorAsync(int instructorId, CancellationToken cancellationToken = default)
         => await unitOfWork.Courses.GetByInstructorIdAsync(instructorId, cancellationToken);
 
+    /// <summary>
+    /// Gets the courses a student is enrolled in.
+    /// </summary>
     public async Task<IReadOnlyList<Course>> GetForStudentAsync(int studentId, CancellationToken cancellationToken = default)
         => await unitOfWork.Courses.GetByStudentIdAsync(studentId, cancellationToken);
 
+    /// <summary>
+    /// Gets the students enrolled in a course; throws NotFoundException if the course does not exist.
+    /// </summary>
     public async Task<IReadOnlyList<User>> GetStudentsAsync(int courseId, CancellationToken cancellationToken = default)
     {
         if (!await unitOfWork.Courses.ExistsAsync(courseId, cancellationToken))
@@ -50,6 +71,9 @@ public class CourseService(IUnitOfWork unitOfWork, ILogger<CourseService> logger
         return await unitOfWork.Courses.GetStudentsAsync(courseId, cancellationToken);
     }
 
+    /// <summary>
+    /// Creates a course. A unique join code is generated if the course code is blank.
+    /// </summary>
     public async Task<Course> CreateAsync(Course course, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(course);
@@ -89,6 +113,9 @@ public class CourseService(IUnitOfWork unitOfWork, ILogger<CourseService> logger
         return newCourse;
     }
 
+    /// <summary>
+    /// Updates a course owned by the instructor.
+    /// </summary>
     public async Task<Course> UpdateAsync(int instructorId, Course course, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(course);
@@ -119,6 +146,9 @@ public class CourseService(IUnitOfWork unitOfWork, ILogger<CourseService> logger
         return existing;
     }
 
+    /// <summary>
+    /// Deletes a course (and its enrollments). Courses that still have assignments cannot be deleted.
+    /// </summary>
     public async Task DeleteAsync(int instructorId, int id, CancellationToken cancellationToken = default)
     {
         var course = await GetOwnedCourseAsync(instructorId, id, cancellationToken);
@@ -133,6 +163,9 @@ public class CourseService(IUnitOfWork unitOfWork, ILogger<CourseService> logger
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
+    /// <summary>
+    /// Enrolls a student in the course matching the given course code.
+    /// </summary>
     public async Task<StudentCourse> JoinByCodeAsync(int studentId, string code, CancellationToken cancellationToken = default)
     {
         var student = await unitOfWork.Users.GetByIdAsync(studentId, cancellationToken)
@@ -172,6 +205,9 @@ public class CourseService(IUnitOfWork unitOfWork, ILogger<CourseService> logger
         return enrollment;
     }
 
+    /// <summary>
+    /// Removes a student's enrollment from a course.
+    /// </summary>
     public async Task LeaveAsync(int studentId, int courseId, CancellationToken cancellationToken = default)
     {
         if (!await unitOfWork.Courses.UnenrollStudentAsync(courseId, studentId, cancellationToken))

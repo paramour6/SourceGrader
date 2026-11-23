@@ -4,6 +4,9 @@ using SourceGrader.Api.Services.Exceptions;
 
 namespace SourceGrader.Api.Auth;
 
+/// <summary>
+/// Extension methods for reading user information from a claims principal.
+/// </summary>
 public static class ClaimsPrincipalExtensions
 {
     /// <summary>

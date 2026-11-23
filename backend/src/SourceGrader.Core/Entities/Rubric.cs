@@ -1,5 +1,8 @@
 namespace SourceGrader.Core.Entities;
 
+/// <summary>
+/// A grading rubric made up of criteria.
+/// </summary>
 public class Rubric
 {
     /// <summary>

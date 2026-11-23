@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import type { Course } from '../types'
 
+/** Card linking to a course, shown in the home page grid. */
 export function CourseCard({ course }: { course: Course }) {
   return (
     <Link to={`/courses/${course.id}`} className="course-card">

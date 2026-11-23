@@ -3,12 +3,17 @@ import { createCourse } from '../api/courses'
 import { errorMessage } from '../api/client'
 import type { Course } from '../types'
 
+/** Props for CreateCourseForm. */
 interface Props {
+  /** JWT of the logged in instructor. */
   token: string
+  /** Called with the new course once it is created. */
   onCreated: (course: Course) => void
+  /** Called when the user dismisses the form. */
   onCancel: () => void
 }
 
+/** Form for an instructor to create a course. */
 export function CreateCourseForm({ token, onCreated, onCancel }: Props) {
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')

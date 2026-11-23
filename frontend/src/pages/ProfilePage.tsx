@@ -4,6 +4,7 @@ import { changePassword, getCurrentUser, updateProfile } from '../api/users'
 import { useAuth } from '../auth/useAuth'
 import type { User } from '../types'
 
+/** Profile page where the user edits account details or changes their password. */
 export function ProfilePage() {
   const { token, logout } = useAuth()
 
@@ -48,10 +49,12 @@ export function ProfilePage() {
   )
 }
 
+/** Message to show for a failed request on this page. */
 function errorMessage(err: unknown) {
   return err instanceof ApiError ? err.message : 'Something went wrong.'
 }
 
+/** Form for editing the user's account details. */
 function ProfileForm({ user, onSubmit }: {
   user: User
   onSubmit: (values: { firstName: string; lastName: string; username: string; emailAddress: string; department?: string; major?: string }) => Promise<void>
@@ -125,6 +128,7 @@ function ProfileForm({ user, onSubmit }: {
   )
 }
 
+/** Form for changing the user's password. */
 function PasswordForm({ onSubmit }: { onSubmit: (currentPassword: string, newPassword: string) => Promise<void> }) {
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')

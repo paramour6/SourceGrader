@@ -19,8 +19,10 @@ namespace SourceGrader.Tests.Integration;
 [Collection(DatabaseCollection.Name)]
 public abstract class IntegrationTestBase(DatabaseFixture fixture) : IAsyncLifetime
 {
+    /// <summary>The password given to every signed-up test user.</summary>
     protected const string Password = "Passw0rd!123";
 
+    /// <summary>JSON options matching the API (web defaults, string enums).</summary>
     protected static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
         Converters = { new JsonStringEnumConverter() },
@@ -32,8 +34,10 @@ public abstract class IntegrationTestBase(DatabaseFixture fixture) : IAsyncLifet
     /// <summary>A signed-in user: an HTTP client carrying the user's bearer token.</summary>
     protected sealed record Actor(HttpClient Client, UserDto User, string Token);
 
+    /// <summary>Creates a fresh context for reading back persisted data.</summary>
     protected SourceGraderDbContext NewContext() => fixture.CreateContext();
 
+    /// <summary>Resets the database and starts the in-process API host.</summary>
     public async Task InitializeAsync()
     {
         await fixture.ResetAsync();
@@ -42,8 +46,10 @@ public abstract class IntegrationTestBase(DatabaseFixture fixture) : IAsyncLifet
                 config.AddInMemoryCollection(new Dictionary<string, string?> { ["ConnectionStrings:Default"] = fixture.ConnectionString })));
     }
 
+    /// <summary>Disposes the API host.</summary>
     public async Task DisposeAsync() => await _factory.DisposeAsync();
 
+    /// <summary>Creates an unauthenticated HTTP client.</summary>
     protected HttpClient CreateAnonymousClient()
         => _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
@@ -69,6 +75,7 @@ public abstract class IntegrationTestBase(DatabaseFixture fixture) : IAsyncLifet
         return await LoginAsync(username, Password);
     }
 
+    /// <summary>Logs in through the API and returns an Actor carrying the bearer token.</summary>
     protected async Task<Actor> LoginAsync(string usernameOrEmail, string password)
     {
         var client = CreateAnonymousClient();
@@ -80,12 +87,15 @@ public abstract class IntegrationTestBase(DatabaseFixture fixture) : IAsyncLifet
         return new Actor(client, login.User, login.Token);
     }
 
+    /// <summary>Deserializes the response body as T.</summary>
     protected static async Task<T> ReadAsync<T>(HttpResponseMessage response)
         => (await response.Content.ReadFromJsonAsync<T>(Json))!;
 
+    /// <summary>Deserializes the response body as ProblemDetails.</summary>
     protected static async Task<ProblemDetails> ReadProblemAsync(HttpResponseMessage response)
         => (await response.Content.ReadFromJsonAsync<ProblemDetails>(Json))!;
 
+    /// <summary>Creates a course as the instructor through the API.</summary>
     protected async Task<CourseDto> CreateCourseAsync(Actor instructor, string name = "CST-451 Capstone")
     {
         var response = await instructor.Client.PostAsJsonAsync("/api/courses", new { name, description = "Capstone course", department = "CS" }, Json);
@@ -93,12 +103,14 @@ public abstract class IntegrationTestBase(DatabaseFixture fixture) : IAsyncLifet
         return await ReadAsync<CourseDto>(response);
     }
 
+    /// <summary>Joins the student to a course by code through the API.</summary>
     protected async Task JoinCourseAsync(Actor student, string code)
     {
         var response = await student.Client.PostAsJsonAsync("/api/courses/join", new { code }, Json);
         Assert.Equal(System.Net.HttpStatusCode.OK, response.StatusCode);
     }
 
+    /// <summary>Creates an assignment in the course as the instructor through the API.</summary>
     protected async Task<AssignmentDto> CreateAssignmentAsync(Actor instructor, int courseId, string name = "Project 1")
     {
         var response = await instructor.Client.PostAsJsonAsync($"/api/courses/{courseId}/assignments", new

@@ -7,13 +7,15 @@ import { CourseCard } from '../components/CourseCard'
 import { CreateCourseForm } from '../components/CreateCourseForm'
 import type { Course } from '../types'
 
+/** Home page listing the user's courses, with course creation for instructors. */
 export function HomePage() {
   const { token, user, logout } = useAuth()
-  const isInstructor = user?.role === 'Instructor'
 
   const [courses, setCourses] = useState<Course[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
+
+  const isInstructor = user?.role === 'Instructor'
 
   useEffect(() => {
     if (!token) return

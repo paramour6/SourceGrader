@@ -1,5 +1,8 @@
 namespace SourceGrader.Core.Entities;
 
+/// <summary>
+/// An assignment in a course that students submit source code for.
+/// </summary>
 public class Assignment
 {
     /// <summary>

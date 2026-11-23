@@ -7,6 +7,9 @@ using SourceGrader.Core.Entities;
 
 namespace SourceGrader.Api.Auth;
 
+/// <summary>
+/// Creates HMAC-SHA256 signed JWTs from the configured JWT options.
+/// </summary>
 public class JwtTokenService(IOptions<JwtOptions> options, TimeProvider timeProvider) : IJwtTokenService
 {
     /// <summary>Claim type holding the user's role; configured as the role claim type on validation.</summary>
@@ -14,6 +17,9 @@ public class JwtTokenService(IOptions<JwtOptions> options, TimeProvider timeProv
 
     private readonly JsonWebTokenHandler _handler = new();
 
+    /// <summary>
+    /// Creates a signed JWT carrying the user's id, username, email, and role claims.
+    /// </summary>
     public AccessToken CreateToken(User user)
     {
         ArgumentNullException.ThrowIfNull(user);

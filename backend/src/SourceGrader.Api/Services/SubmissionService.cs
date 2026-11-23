@@ -4,20 +4,38 @@ using SourceGrader.Core.Repositories;
 
 namespace SourceGrader.Api.Services;
 
+/// <summary>
+/// Handles submitting, retrieving, and deleting student submissions.
+/// </summary>
 public class SubmissionService(IUnitOfWork unitOfWork, TimeProvider timeProvider, ILogger<SubmissionService> logger) : ISubmissionService
 {
+    /// <summary>
+    /// Gets a submission by id, or null if it does not exist.
+    /// </summary>
     public async Task<Submission?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
         => await unitOfWork.Submissions.GetByIdAsync(id, cancellationToken);
 
+    /// <summary>
+    /// Gets a student's submission for an assignment, or null if there is none.
+    /// </summary>
     public async Task<Submission?> GetForStudentAsync(int studentId, int assignmentId, CancellationToken cancellationToken = default)
         => await unitOfWork.Submissions.GetByStudentAndAssignmentAsync(studentId, assignmentId, cancellationToken);
 
+    /// <summary>
+    /// Gets all submissions for an assignment.
+    /// </summary>
     public async Task<IReadOnlyList<Submission>> GetForAssignmentAsync(int assignmentId, CancellationToken cancellationToken = default)
         => await unitOfWork.Submissions.GetByAssignmentIdAsync(assignmentId, cancellationToken);
 
+    /// <summary>
+    /// Gets all submissions made by a student.
+    /// </summary>
     public async Task<IReadOnlyList<Submission>> GetForStudentAsync(int studentId, CancellationToken cancellationToken = default)
         => await unitOfWork.Submissions.GetByStudentIdAsync(studentId, cancellationToken);
 
+    /// <summary>
+    /// Creates the student's submission, or overwrites the existing one. Rejected after the assignment end date.
+    /// </summary>
     public async Task<Submission> SubmitAsync(int studentId, int assignmentId, string uploadedFilesUrl, string? notes, CancellationToken cancellationToken = default)
     {
         var assignment = await unitOfWork.Assignments.GetByIdAsync(assignmentId, cancellationToken)
@@ -59,6 +77,9 @@ public class SubmissionService(IUnitOfWork unitOfWork, TimeProvider timeProvider
         return submission;
     }
 
+    /// <summary>
+    /// Deletes a submission.
+    /// </summary>
     public async Task DeleteAsync(int id, CancellationToken cancellationToken = default)
     {
         var submission = await unitOfWork.Submissions.GetByIdAsync(id, cancellationToken)

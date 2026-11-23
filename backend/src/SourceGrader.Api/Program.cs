@@ -86,4 +86,7 @@ app.MapControllers();
 
 app.Run();
 
+/// <summary>
+/// Application entry point; exposed as partial so integration tests can reference it.
+/// </summary>
 public partial class Program;

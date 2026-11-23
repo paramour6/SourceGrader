@@ -10,6 +10,7 @@ import { LoginPage } from './pages/LoginPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { RegisterPage } from './pages/RegisterPage'
 
+/** Root component that defines the routes and wraps them in the router and auth provider. */
 export default function App() {
   return (
     <BrowserRouter>

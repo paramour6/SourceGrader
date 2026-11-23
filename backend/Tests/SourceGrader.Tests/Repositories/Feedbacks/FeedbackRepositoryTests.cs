@@ -5,10 +5,13 @@ using SourceGrader.Tests.Fixtures;
 
 namespace SourceGrader.Tests.Repositories.Feedbacks;
 
+/// <summary>Tests for FeedbackRepository against the test database.</summary>
 public class FeedbackRepositoryTests(DatabaseFixture fixture) : RepositoryTestBase(fixture)
 {
+    /// <summary>Creates the repository under test over the test context.</summary>
     private FeedbackRepository Repo => new(Context);
 
+    /// <summary>Seeds a submission that feedback can be attached to.</summary>
     private async Task<Submission> SeedSubmissionAsync()
     {
         var instructor = await Seed.UserAsync(Context, UserRole.Instructor);
@@ -17,6 +20,7 @@ public class FeedbackRepositoryTests(DatabaseFixture fixture) : RepositoryTestBa
         return await Seed.SubmissionAsync(Context, await Seed.UserAsync(Context), assignment);
     }
 
+    /// <summary>Builds feedback for a file, line-specific when lineStart is given.</summary>
     private static Feedback Feedback(string fileUrl, int? lineStart = null)
         => new() { FileUrl = fileUrl, LineStart = lineStart, LineEnd = lineStart, Message = "Comment" };
 

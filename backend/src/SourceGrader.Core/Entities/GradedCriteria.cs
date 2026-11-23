@@ -1,5 +1,8 @@
 namespace SourceGrader.Core.Entities;
 
+/// <summary>
+/// The points and message given for one rubric criteria while grading.
+/// </summary>
 public class GradedCriteria
 {
     /// <summary>

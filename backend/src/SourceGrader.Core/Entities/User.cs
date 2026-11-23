@@ -1,5 +1,8 @@
 namespace SourceGrader.Core.Entities;
 
+/// <summary>
+/// A platform user, either a student or an instructor.
+/// </summary>
 public class User
 {
     /// <summary>

@@ -7,6 +7,7 @@ using SourceGrader.Tests.Fixtures;
 
 namespace SourceGrader.Tests.Services.Submissions;
 
+/// <summary>Unit tests for SubmissionService using a mocked unit of work and a fixed clock.</summary>
 public class SubmissionServiceTests : ServiceTestBase
 {
     private const int StudentId = 2;
@@ -15,18 +16,21 @@ public class SubmissionServiceTests : ServiceTestBase
 
     private static readonly DateTime Now = new(2026, 3, 1, 12, 0, 0, DateTimeKind.Utc);
 
+    private readonly SubmissionService _service;
+
+    /// <summary>A time provider that always returns the same UTC time.</summary>
     private sealed class FixedTimeProvider(DateTime utcNow) : TimeProvider
     {
         public override DateTimeOffset GetUtcNow() => new(utcNow);
     }
 
-    private readonly SubmissionService _service;
-
+    /// <summary>Creates the service under test with the fixed clock.</summary>
     public SubmissionServiceTests()
     {
         _service = new SubmissionService(UnitOfWork.Object, new FixedTimeProvider(Now), new Mock<ILogger<SubmissionService>>().Object);
     }
 
+    /// <summary>Makes the repositories return an assignment ending at endDate and the student's enrollment state.</summary>
     private void SetupAssignment(DateTime endDate, bool enrolled = true)
     {
         var assignment = Make.Assignment(CourseId, endDate);

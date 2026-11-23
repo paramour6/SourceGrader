@@ -7,6 +7,7 @@ using SourceGrader.Tests.Fixtures;
 
 namespace SourceGrader.Tests.Services.Assignments;
 
+/// <summary>Unit tests for AssignmentService using a mocked unit of work.</summary>
 public class AssignmentServiceTests : ServiceTestBase
 {
     private const int InstructorId = 1;
@@ -19,11 +20,16 @@ public class AssignmentServiceTests : ServiceTestBase
     private readonly Mock<ILogger<AssignmentService>> _logger = new();
     private readonly AssignmentService _service;
 
+    /// <summary>Date kinds that must be normalized to UTC.</summary>
+    public static TheoryData<DateTimeKind> NonUtcKinds => new() { DateTimeKind.Local, DateTimeKind.Unspecified };
+
+    /// <summary>Creates the service under test.</summary>
     public AssignmentServiceTests()
     {
         _service = new AssignmentService(UnitOfWork.Object, _logger.Object);
     }
 
+    /// <summary>Makes the repository return the course by id.</summary>
     private Course SetupCourse(int instructorId = InstructorId)
     {
         var course = Make.Course(instructorId);
@@ -32,6 +38,7 @@ public class AssignmentServiceTests : ServiceTestBase
         return course;
     }
 
+    /// <summary>Makes the repository return an existing assignment by id.</summary>
     private Assignment SetupExistingAssignment(int? rubricId = null)
     {
         var assignment = Make.Assignment(CourseId, rubricId: rubricId);
@@ -40,6 +47,7 @@ public class AssignmentServiceTests : ServiceTestBase
         return assignment;
     }
 
+    /// <summary>Builds an unsaved assignment as submitted by a caller.</summary>
     private static Assignment Input(int id = 0, string name = "  HW 1 ", int? rubricId = null) => new()
     {
         Id = id,
@@ -51,6 +59,7 @@ public class AssignmentServiceTests : ServiceTestBase
         RubricId = rubricId,
     };
 
+    /// <summary>Makes the repositories report whether the rubric exists and is in use.</summary>
     private void SetupRubric(bool exists = true, bool inUse = false)
     {
         Rubrics.Setup(r => r.ExistsAsync(RubricId, Ct)).ReturnsAsync(exists);
@@ -123,8 +132,6 @@ public class AssignmentServiceTests : ServiceTestBase
         Assignments.Verify(r => r.Add(result), Times.Once);
         VerifySaved(Times.Once());
     }
-
-    public static TheoryData<DateTimeKind> NonUtcKinds => new() { DateTimeKind.Local, DateTimeKind.Unspecified };
 
     [Theory]
     [MemberData(nameof(NonUtcKinds))]

@@ -7,6 +7,9 @@ using SourceGrader.Core.Entities;
 
 namespace SourceGrader.Api.Controllers;
 
+/// <summary>
+/// Controller for registration and login.
+/// </summary>
 [ApiController]
 [Route("api/auth")]
 public class AuthController(IUserService userService, IJwtTokenService tokenService, ILogger<AuthController> logger) : ControllerBase

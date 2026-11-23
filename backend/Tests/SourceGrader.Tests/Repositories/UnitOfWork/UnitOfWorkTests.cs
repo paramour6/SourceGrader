@@ -6,6 +6,7 @@ using SourceGrader.Tests.Fixtures;
 
 namespace SourceGrader.Tests.Repositories.UnitOfWork;
 
+/// <summary>Tests for UnitOfWork against the test database.</summary>
 public class UnitOfWorkTests(DatabaseFixture fixture) : RepositoryTestBase(fixture)
 {
     [Fact]

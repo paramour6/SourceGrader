@@ -12,6 +12,10 @@ public sealed class DatabaseFixture : IAsyncLifetime
 {
     private readonly string _connectionString;
 
+    /// <summary>The connection string of the throwaway test database.</summary>
+    public string ConnectionString => _connectionString;
+
+    /// <summary>Builds the connection string for a uniquely named test database.</summary>
     public DatabaseFixture()
     {
         DotNetEnv.Env.TraversePath().NoClobber().Load();
@@ -26,17 +30,18 @@ public sealed class DatabaseFixture : IAsyncLifetime
         }.ConnectionString;
     }
 
-    public string ConnectionString => _connectionString;
-
+    /// <summary>Creates a new context connected to the test database.</summary>
     public SourceGraderDbContext CreateContext()
         => new(new DbContextOptionsBuilder<SourceGraderDbContext>().UseNpgsql(_connectionString).Options);
 
+    /// <summary>Creates the test database and applies the migrations.</summary>
     public async Task InitializeAsync()
     {
         await using var context = CreateContext();
         await context.Database.MigrateAsync();
     }
 
+    /// <summary>Drops the test database.</summary>
     public async Task DisposeAsync()
     {
         await using var context = CreateContext();

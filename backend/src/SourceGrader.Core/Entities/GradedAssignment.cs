@@ -1,5 +1,8 @@
 namespace SourceGrader.Core.Entities;
 
+/// <summary>
+/// The grade given to a submission.
+/// </summary>
 public class GradedAssignment
 {
     /// <summary>

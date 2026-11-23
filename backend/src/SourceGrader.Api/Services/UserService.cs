@@ -6,20 +6,35 @@ using SourceGrader.Core.Repositories;
 
 namespace SourceGrader.Api.Services;
 
+/// <summary>
+/// Handles user registration, authentication, profile updates, and deletion.
+/// </summary>
 public class UserService(IUnitOfWork unitOfWork, IPasswordHasher<User> passwordHasher, ILogger<UserService> logger) : IUserService
 {
     private const int MinPasswordLength = 8;
     private const int MaxPasswordLength = 128;
 
+    /// <summary>
+    /// Gets all users.
+    /// </summary>
     public async Task<IReadOnlyList<User>> GetAllAsync(CancellationToken cancellationToken = default)
         => await unitOfWork.Users.GetAllAsync(cancellationToken);
 
+    /// <summary>
+    /// Gets a user by id, or null if it does not exist.
+    /// </summary>
     public async Task<User?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
         => await unitOfWork.Users.GetByIdAsync(id, cancellationToken);
 
+    /// <summary>
+    /// Gets a user by username, or null if it does not exist.
+    /// </summary>
     public async Task<User?> GetByUsernameAsync(string username, CancellationToken cancellationToken = default)
         => await unitOfWork.Users.GetByUsernameAsync(username.Trim(), cancellationToken);
 
+    /// <summary>
+    /// Registers a new user; the password is hashed by the service.
+    /// </summary>
     public async Task<User> RegisterAsync(User user, string password, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
@@ -66,6 +81,9 @@ public class UserService(IUnitOfWork unitOfWork, IPasswordHasher<User> passwordH
         return newUser;
     }
 
+    /// <summary>
+    /// Validates a login by username or email address and returns the user (for JWT creation).
+    /// </summary>
     public async Task<User> AuthenticateAsync(string usernameOrEmail, string password, CancellationToken cancellationToken = default)
     {
         const string failureMessage = "Invalid username/email or password.";
@@ -101,6 +119,9 @@ public class UserService(IUnitOfWork unitOfWork, IPasswordHasher<User> passwordH
         return user;
     }
 
+    /// <summary>
+    /// Updates profile fields (name, username, email, department/major). Role and password are not changed.
+    /// </summary>
     public async Task<User> UpdateAsync(User user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
@@ -144,6 +165,9 @@ public class UserService(IUnitOfWork unitOfWork, IPasswordHasher<User> passwordH
         return existing;
     }
 
+    /// <summary>
+    /// Changes a user's password after verifying the current one.
+    /// </summary>
     public async Task ChangePasswordAsync(int id, string currentPassword, string newPassword, CancellationToken cancellationToken = default)
     {
         var user = await unitOfWork.Users.GetByIdAsync(id, cancellationToken)
@@ -160,6 +184,9 @@ public class UserService(IUnitOfWork unitOfWork, IPasswordHasher<User> passwordH
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
+    /// <summary>
+    /// Deletes a user who has no courses (instructor) or submissions (student).
+    /// </summary>
     public async Task DeleteAsync(int id, CancellationToken cancellationToken = default)
     {
         var user = await unitOfWork.Users.GetByIdAsync(id, cancellationToken)

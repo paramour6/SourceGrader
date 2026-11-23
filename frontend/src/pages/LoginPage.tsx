@@ -3,20 +3,25 @@ import { Link, Navigate, useLocation } from 'react-router-dom'
 import { ApiError } from '../api/client'
 import { useAuth } from '../auth/useAuth'
 
+/** Router state that may be passed to the login page. */
 interface LoginLocationState {
+  /** Notice to display, such as after registering. */
   message?: string
+  /** Path to return to after logging in. */
   from?: string
 }
 
+/** Login form that redirects away once the user is authenticated. */
 export function LoginPage() {
   const { login, isAuthenticated, logoutMessage } = useAuth()
   const location = useLocation()
-  const state = (location.state ?? {}) as LoginLocationState
 
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+
+  const state = (location.state ?? {}) as LoginLocationState
 
   if (isAuthenticated) return <Navigate to={state.from ?? '/'} replace />
 

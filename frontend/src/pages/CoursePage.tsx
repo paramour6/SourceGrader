@@ -9,6 +9,7 @@ import { CreateAssignmentForm } from '../components/CreateAssignmentForm'
 import type { Assignment, Course, Submission, User } from '../types'
 import type { CourseContext } from './courseContext'
 
+/** Validates the course id from the route and renders the course view. */
 export function CoursePage() {
   const { courseId } = useParams()
   const id = Number(courseId)
@@ -17,11 +18,11 @@ export function CoursePage() {
   return Number.isInteger(id) ? <CourseView key={id} courseId={id} /> : <p className="error">Invalid course.</p>
 }
 
+/** Course layout with the assignments panel, course actions, and the nested assignment route. */
 function CourseView({ courseId }: { courseId: number }) {
   const { token, user, logout } = useAuth()
   const navigate = useNavigate()
   const { assignmentId } = useParams()
-  const isInstructor = user?.role === 'Instructor'
 
   const [course, setCourse] = useState<Course | null>(null)
   const [assignments, setAssignments] = useState<Assignment[]>([])
@@ -30,6 +31,9 @@ function CourseView({ courseId }: { courseId: number }) {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [addingAssignment, setAddingAssignment] = useState(false)
+
+  const isInstructor = user?.role === 'Instructor'
+  const submittedIds = new Set(submissions.map((s) => s.assignmentId))
 
   useEffect(() => {
     if (!token) return
@@ -91,7 +95,6 @@ function CourseView({ courseId }: { courseId: number }) {
     }, 'Unable to delete the assignment.')
   }
 
-  const submittedIds = new Set(submissions.map((s) => s.assignmentId))
   const context: CourseContext = {
     course,
     assignments,

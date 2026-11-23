@@ -5,11 +5,14 @@ using SourceGrader.Api.Services.Exceptions;
 namespace SourceGrader.Api.Infrastructure;
 
 /// <summary>
-/// Converts expected <see cref="ServiceException"/> failures into ProblemDetails responses
+/// Converts expected ServiceException failures into ProblemDetails responses
 /// with the matching HTTP status. Unhandled exceptions fall through to the default 500 handling.
 /// </summary>
 public class ServiceExceptionHandler(IProblemDetailsService problemDetails) : IExceptionHandler
 {
+    /// <summary>
+    /// Writes a ProblemDetails response for service exceptions and returns false for anything else.
+    /// </summary>
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
         if (exception is not ServiceException)

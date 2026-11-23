@@ -3,10 +3,15 @@ import { createAssignment } from '../api/assignments'
 import { errorMessage } from '../api/client'
 import type { Assignment } from '../types'
 
+/** Props for CreateAssignmentForm. */
 interface Props {
+  /** JWT of the logged in instructor. */
   token: string
+  /** Id of the course to add the assignment to. */
   courseId: number
+  /** Called with the new assignment once it is created. */
   onCreated: (assignment: Assignment) => void
+  /** Called when the user dismisses the form. */
   onCancel: () => void
 }
 
@@ -16,6 +21,7 @@ function toLocalInput(date: Date) {
   return local.toISOString().slice(0, 16)
 }
 
+/** Form for an instructor to add an assignment to a course. */
 export function CreateAssignmentForm({ token, courseId, onCreated, onCancel }: Props) {
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')

@@ -7,6 +7,7 @@ using SourceGrader.Tests.Fixtures;
 
 namespace SourceGrader.Tests.Services.Courses;
 
+/// <summary>Unit tests for CourseService using a mocked unit of work.</summary>
 public class CourseServiceTests : ServiceTestBase
 {
     private const int InstructorId = 1;
@@ -16,11 +17,13 @@ public class CourseServiceTests : ServiceTestBase
     private readonly Mock<ILogger<CourseService>> _logger = new();
     private readonly CourseService _service;
 
+    /// <summary>Creates the service under test.</summary>
     public CourseServiceTests()
     {
         _service = new CourseService(UnitOfWork.Object, _logger.Object);
     }
 
+    /// <summary>Makes the repository return a user with the given id and role.</summary>
     private User SetupUser(int id, UserRole role)
     {
         var user = Make.User(role);
@@ -29,6 +32,7 @@ public class CourseServiceTests : ServiceTestBase
         return user;
     }
 
+    /// <summary>Makes the repository return the course by id.</summary>
     private Course SetupCourse(int instructorId = InstructorId, string code = "ABC123")
     {
         var course = Make.Course(instructorId, code);
@@ -37,11 +41,13 @@ public class CourseServiceTests : ServiceTestBase
         return course;
     }
 
+    /// <summary>Builds an unsaved course as submitted by a caller.</summary>
     private static Course NewCourse(string? code = null, string name = "Intro to Testing")
         => new() { Name = name, Description = "  Desc ", Code = code!, InstructorId = InstructorId };
 
     #region GetForUserAsync
 
+    /// <summary>Makes the repository return the course together with its instructor.</summary>
     private Course SetupCourseWithInstructor(int instructorId = InstructorId)
     {
         var course = Make.Course(instructorId, "ABC123");

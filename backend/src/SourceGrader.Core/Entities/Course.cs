@@ -1,5 +1,8 @@
 namespace SourceGrader.Core.Entities;
 
+/// <summary>
+/// A course taught by an instructor that students join with a course code.
+/// </summary>
 public class Course
 {
     /// <summary>

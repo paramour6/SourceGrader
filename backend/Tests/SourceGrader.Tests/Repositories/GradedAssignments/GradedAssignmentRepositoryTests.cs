@@ -5,12 +5,16 @@ using SourceGrader.Tests.Fixtures;
 
 namespace SourceGrader.Tests.Repositories.GradedAssignments;
 
+/// <summary>Tests for GradedAssignmentRepository against the test database.</summary>
 public class GradedAssignmentRepositoryTests(DatabaseFixture fixture) : RepositoryTestBase(fixture)
 {
+    /// <summary>Creates the repository under test over the test context.</summary>
     private GradedAssignmentRepository Repo => new(Context);
 
+    /// <summary>The seeded entities needed to grade a submission.</summary>
     private record Setup(User Student, Assignment Assignment, Submission Submission, Rubric Rubric);
 
+    /// <summary>Seeds a course, rubric, assignment and a student's submission.</summary>
     private async Task<Setup> SeedAsync(int criteriaCount = 2)
     {
         var instructor = await Seed.UserAsync(Context, UserRole.Instructor);
@@ -22,7 +26,7 @@ public class GradedAssignmentRepositoryTests(DatabaseFixture fixture) : Reposito
         return new Setup(student, assignment, submission, rubric);
     }
 
-    // Mirrors the grading flow: criteria first, then the grade, then the links, saving between steps.
+    /// <summary>Mirrors the grading flow: criteria first, then the grade, then the links, saving between steps.</summary>
     private async Task<GradedAssignment> GradeAsync(Setup setup)
     {
         var graded = setup.Rubric.Criteria

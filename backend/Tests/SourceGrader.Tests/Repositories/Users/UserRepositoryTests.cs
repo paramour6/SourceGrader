@@ -6,8 +6,10 @@ using SourceGrader.Tests.Fixtures;
 namespace SourceGrader.Tests.Repositories.Users;
 
 // Also covers the shared Repository<T> base behavior (get, add, update, remove, exists).
+/// <summary>Tests for UserRepository against the test database.</summary>
 public class UserRepositoryTests(DatabaseFixture fixture) : RepositoryTestBase(fixture)
 {
+    /// <summary>Creates the repository under test over the test context.</summary>
     private UserRepository Repo => new(Context);
 
     [Fact]

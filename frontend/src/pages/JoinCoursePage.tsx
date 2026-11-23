@@ -4,6 +4,7 @@ import { errorMessage } from '../api/client'
 import { joinCourse } from '../api/courses'
 import { useAuth } from '../auth/useAuth'
 
+/** Form for a student to join a course with its code. */
 export function JoinCoursePage() {
   const { token } = useAuth()
   const navigate = useNavigate()

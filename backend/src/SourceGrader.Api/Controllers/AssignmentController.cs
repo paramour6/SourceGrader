@@ -30,6 +30,9 @@ public class AssignmentController(
         return assignments.OrderBy(a => a.Id).Select(a => a.ToDto()).ToList();
     }
 
+    /// <summary>
+    /// Gets a single assignment visible to the caller.
+    /// </summary>
     [HttpGet("api/assignments/{id:int}")]
     public async Task<ActionResult<AssignmentDto>> Get(int id, CancellationToken cancellationToken)
     {
@@ -40,6 +43,9 @@ public class AssignmentController(
         return assignment.ToDto();
     }
 
+    /// <summary>
+    /// Creates an assignment in a course owned by the calling instructor.
+    /// </summary>
     [HttpPost("api/courses/{courseId:int}/assignments")]
     [Authorize(Policy = Policies.InstructorOnly)]
     [ProducesResponseType<AssignmentDto>(StatusCodes.Status201Created)]
@@ -59,6 +65,9 @@ public class AssignmentController(
         return CreatedAtAction(nameof(Get), new { id = created.Id }, created.ToDto());
     }
 
+    /// <summary>
+    /// Deletes an assignment owned by the calling instructor.
+    /// </summary>
     [HttpDelete("api/assignments/{id:int}")]
     [Authorize(Policy = Policies.InstructorOnly)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

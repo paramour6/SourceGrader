@@ -5,6 +5,7 @@ import { ApiError } from '../api/client'
 import { useAuth } from '../auth/useAuth'
 import type { UserRole } from '../types'
 
+/** Registration form for new students and instructors. */
 export function RegisterPage() {
   const { isAuthenticated } = useAuth()
   const navigate = useNavigate()

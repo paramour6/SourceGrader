@@ -1,6 +1,7 @@
 import { Link, Outlet } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 
+/** Top navigation bar with the page outlet beneath it. */
 export function Layout() {
   const { user, logout } = useAuth()
 

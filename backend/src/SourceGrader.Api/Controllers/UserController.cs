@@ -17,6 +17,9 @@ namespace SourceGrader.Api.Controllers;
 [Route("api/users")]
 public class UserController(IUserService userService, ILogger<UserController> logger) : ControllerBase
 {
+    /// <summary>
+    /// Gets the signed-in user's account.
+    /// </summary>
     [HttpGet("me")]
     public async Task<ActionResult<UserDto>> GetCurrent(CancellationToken cancellationToken)
     {
@@ -47,6 +50,9 @@ public class UserController(IUserService userService, ILogger<UserController> lo
         return updated.ToDto();
     }
 
+    /// <summary>
+    /// Changes the signed-in user's password after verifying the current one.
+    /// </summary>
     [HttpPut("me/password")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> ChangePassword(ChangePasswordRequest request, CancellationToken cancellationToken)
@@ -58,6 +64,9 @@ public class UserController(IUserService userService, ILogger<UserController> lo
         return NoContent();
     }
 
+    /// <summary>
+    /// Deletes the signed-in user's account.
+    /// </summary>
     [HttpDelete("me")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> DeleteCurrent(CancellationToken cancellationToken)

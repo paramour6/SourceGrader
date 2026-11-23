@@ -3,14 +3,20 @@ import { login as loginRequest } from '../api/auth'
 import type { User } from '../types'
 import { AuthContext, type AuthContextValue } from './AuthContext'
 
+/** The logged in session, kept in memory only. */
 interface Session {
+  /** JWT for API requests. */
   token: string
+  /** Token expiry as epoch milliseconds. */
   expiresAt: number
+  /** The logged in user. */
   user: User
 }
 
+/** Largest delay setTimeout accepts (about 24.8 days). */
 const MAX_TIMEOUT_MS = 2_147_483_647
 
+/** Holds the login session in state and exposes it through AuthContext. */
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [logoutMessage, setLogoutMessage] = useState<string | null>(null)

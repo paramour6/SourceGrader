@@ -15,6 +15,7 @@ namespace SourceGrader.Api.Controllers;
 [Route("api/courses")]
 public class CourseController(ICourseService courseService, ILogger<CourseController> logger) : ControllerBase
 {
+    /// <summary>Whether the caller has the Instructor role.</summary>
     private bool IsInstructor => User.IsInRole(nameof(UserRole.Instructor));
 
     /// <summary>
@@ -31,6 +32,9 @@ public class CourseController(ICourseService courseService, ILogger<CourseContro
         return courses.OrderBy(c => c.Name).Select(c => c.ToDto(IsInstructor)).ToList();
     }
 
+    /// <summary>
+    /// Gets a course visible to the caller.
+    /// </summary>
     [HttpGet("{id:int}")]
     public async Task<ActionResult<CourseDto>> Get(int id, CancellationToken cancellationToken)
     {
@@ -61,6 +65,9 @@ public class CourseController(ICourseService courseService, ILogger<CourseContro
         return CreatedAtAction(nameof(Get), new { id = course.Id }, course.ToDto(includeCode: true));
     }
 
+    /// <summary>
+    /// Deletes a course owned by the calling instructor.
+    /// </summary>
     [HttpDelete("{id:int}")]
     [Authorize(Policy = Policies.InstructorOnly)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

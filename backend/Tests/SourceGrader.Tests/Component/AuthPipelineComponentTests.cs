@@ -23,6 +23,7 @@ public class AuthPipelineComponentTests(DatabaseFixture fixture) : IntegrationTe
     private const string Issuer = "SourceGrader.Api";
     private const string Audience = "SourceGrader.Client";
 
+    /// <summary>Creates a signed JWT with the given claims, key, audience and expiry.</summary>
     private static string Mint(string sub, string role, string? key = null, string audience = Audience, DateTime? expires = null)
     {
         var expiry = expires ?? DateTime.UtcNow.AddHours(1);
@@ -39,6 +40,7 @@ public class AuthPipelineComponentTests(DatabaseFixture fixture) : IntegrationTe
         });
     }
 
+    /// <summary>Creates an HTTP client sending the given bearer token.</summary>
     private HttpClient ClientWith(string token)
     {
         var client = CreateAnonymousClient();

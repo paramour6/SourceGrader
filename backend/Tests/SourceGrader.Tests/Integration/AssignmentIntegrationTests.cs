@@ -7,6 +7,7 @@ using SourceGrader.Tests.Fixtures;
 
 namespace SourceGrader.Tests.Integration;
 
+/// <summary>Integration tests for the assignment endpoints.</summary>
 public class AssignmentIntegrationTests(DatabaseFixture fixture) : IntegrationTestBase(fixture)
 {
     [Fact]

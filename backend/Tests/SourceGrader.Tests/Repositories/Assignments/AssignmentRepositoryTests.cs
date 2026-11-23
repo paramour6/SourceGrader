@@ -4,10 +4,13 @@ using SourceGrader.Tests.Fixtures;
 
 namespace SourceGrader.Tests.Repositories.Assignments;
 
+/// <summary>Tests for AssignmentRepository against the test database.</summary>
 public class AssignmentRepositoryTests(DatabaseFixture fixture) : RepositoryTestBase(fixture)
 {
+    /// <summary>Creates the repository under test over the test context.</summary>
     private AssignmentRepository Repo => new(Context);
 
+    /// <summary>Seeds a course owned by the given or a new instructor.</summary>
     private async Task<Course> SeedCourseAsync(User? instructor = null)
         => await Seed.CourseAsync(Context, instructor ?? await Seed.UserAsync(Context, UserRole.Instructor));
 

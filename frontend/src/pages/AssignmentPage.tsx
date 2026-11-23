@@ -6,6 +6,7 @@ import { useAuth } from '../auth/useAuth'
 import type { Assignment, Submission } from '../types'
 import type { CourseContext } from './courseContext'
 
+/** Shows the assignment selected in the route, or an error if it is not in the course. */
 export function AssignmentPage() {
   const { assignmentId } = useParams()
   const { assignments, submissions, onSubmitted } = useOutletContext<CourseContext>()
@@ -24,22 +25,26 @@ export function AssignmentPage() {
   )
 }
 
+/** Formats a byte count as B, KB, or MB. */
 function formatSize(bytes: number) {
   if (bytes < 1024) return `${bytes} B`
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
+/** Props for AssignmentView. */
 interface ViewProps {
+  /** The assignment being shown. */
   assignment: Assignment
+  /** The logged in student's submission for it, if any. */
   submission: Submission | null
+  /** Called with the saved submission after a successful submit. */
   onSubmitted: (submission: Submission) => void
 }
 
+/** Assignment details with the submission form for students. */
 function AssignmentView({ assignment, submission, onSubmitted }: ViewProps) {
   const { token, user } = useAuth()
-  const isStudent = user?.role === 'Student'
-  const ended = new Date(assignment.endDate).getTime() < Date.now()
 
   const inputRef = useRef<HTMLInputElement>(null)
   const [files, setFiles] = useState<File[]>([])
@@ -48,6 +53,10 @@ function AssignmentView({ assignment, submission, onSubmitted }: ViewProps) {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [justSubmitted, setJustSubmitted] = useState(false)
+
+  const isStudent = user?.role === 'Student'
+  const [loadedAt] = useState(() => Date.now())
+  const ended = new Date(assignment.endDate).getTime() < loadedAt
 
   const addFiles = (incoming: FileList | null) => {
     if (!incoming) return

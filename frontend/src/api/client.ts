@@ -1,4 +1,6 @@
+/** Error thrown for a failed API request, carrying the HTTP status (0 when the server was unreachable). */
 export class ApiError extends Error {
+  /** HTTP status code of the failed response. */
   readonly status: number
 
   constructor(status: number, message: string) {
@@ -13,12 +15,17 @@ export function errorMessage(err: unknown, fallback = 'Something went wrong.') {
   return err instanceof ApiError ? err.message : fallback
 }
 
+/** Subset of the ASP.NET Core ProblemDetails response body used for error messages. */
 interface ProblemDetails {
+  /** Short summary of the problem. */
   title?: string
+  /** Explanation specific to this occurrence of the problem. */
   detail?: string
+  /** Validation messages keyed by field name. */
   errors?: Record<string, string[]>
 }
 
+/** Converts a failed response into an ApiError, using the problem details when present. */
 async function toApiError(response: Response): Promise<ApiError> {
   let message = `Request failed (${response.status}).`
   try {
@@ -31,6 +38,7 @@ async function toApiError(response: Response): Promise<ApiError> {
   return new ApiError(response.status, message)
 }
 
+/** Sends a JSON request to the API and returns the parsed response, throwing ApiError on failure. */
 export async function request<T>(
   method: 'GET' | 'POST' | 'PUT' | 'DELETE',
   path: string,
