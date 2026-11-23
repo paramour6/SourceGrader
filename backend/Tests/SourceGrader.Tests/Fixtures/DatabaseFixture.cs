@@ -26,6 +26,8 @@ public sealed class DatabaseFixture : IAsyncLifetime
         }.ConnectionString;
     }
 
+    public string ConnectionString => _connectionString;
+
     public SourceGraderDbContext CreateContext()
         => new(new DbContextOptionsBuilder<SourceGraderDbContext>().UseNpgsql(_connectionString).Options);
 
