@@ -6,6 +6,8 @@ namespace SourceGrader.Tests.Fixtures;
 [CollectionDefinition(Name)]
 public class DatabaseCollection : ICollectionFixture<DatabaseFixture>
 {
-    /// <summary>The name of the shared database collection.</summary>
+    /// <summary>
+    /// The name of the shared database collection.
+    /// </summary>
     public const string Name = "Database";
 }

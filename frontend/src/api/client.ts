@@ -38,11 +38,11 @@ async function toApiError(response: Response): Promise<ApiError> {
   return new ApiError(response.status, message)
 }
 
-/** Sends a JSON request to the API and returns the parsed response, throwing ApiError on failure. */
+/** Sends a request to the API and returns the parsed response, throwing ApiError on failure. Pass a FormData body for uploads. */
 export async function request<T>(
   method: 'GET' | 'POST' | 'PUT' | 'DELETE',
   path: string,
-  options: { body?: unknown; token?: string } = {},
+  options: { body?: unknown; form?: FormData; token?: string; text?: boolean } = {},
 ): Promise<T> {
   const headers: Record<string, string> = {}
   if (options.body !== undefined) headers['Content-Type'] = 'application/json'
@@ -53,7 +53,7 @@ export async function request<T>(
     response = await fetch(path, {
       method,
       headers,
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      body: options.form ?? (options.body === undefined ? undefined : JSON.stringify(options.body)),
     })
   } catch {
     throw new ApiError(0, 'Unable to reach the server. Please try again.')
@@ -61,5 +61,5 @@ export async function request<T>(
 
   if (!response.ok) throw await toApiError(response)
   if (response.status === 204) return undefined as T
-  return (await response.json()) as T
+  return (options.text ? await response.text() : await response.json()) as T
 }

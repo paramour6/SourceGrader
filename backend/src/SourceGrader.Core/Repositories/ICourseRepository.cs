@@ -38,8 +38,17 @@ public interface ICourseRepository : IRepository<Course>
     Task<IReadOnlyList<User>> GetStudentsAsync(int courseId, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Whether the student is enrolled in the course.
+    /// Gets the people the user may message: the instructors of a student's courses, or the students of an instructor's courses.
     /// </summary>
+    Task<IReadOnlyList<User>> GetContactsAsync(int userId, UserRole role, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Whether the student is enrolled in at least one course taught by the instructor.
+    /// </summary>
+    Task<bool> ShareCourseAsync(int studentId, int instructorId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Whether the student is enrolled in the course.
     Task<bool> IsEnrolledAsync(int courseId, int studentId, CancellationToken cancellationToken = default);
 
     /// <summary>

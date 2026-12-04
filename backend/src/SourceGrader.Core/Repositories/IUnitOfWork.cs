@@ -42,6 +42,11 @@ public interface IUnitOfWork
     IGradedAssignmentRepository GradedAssignments { get; }
 
     /// <summary>
+    /// The message repository.
+    /// </summary>
+    IMessageRepository Messages { get; }
+
+    /// <summary>
     /// Saves all tracked changes and returns the number of affected rows.
     /// </summary>
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

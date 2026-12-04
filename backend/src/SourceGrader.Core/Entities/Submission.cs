@@ -49,6 +49,11 @@ public class Submission
     public GradedAssignment? GradedAssignment { get; set; }
 
     /// <summary>
+    /// The uploaded source code files.
+    /// </summary>
+    public ICollection<SubmissionFile> Files { get; set; } = [];
+
+    /// <summary>
     /// The collection of links to feedback left on this submission.
     /// </summary>
     public ICollection<SubmissionFeedback> SubmissionFeedbacks { get; set; } = [];

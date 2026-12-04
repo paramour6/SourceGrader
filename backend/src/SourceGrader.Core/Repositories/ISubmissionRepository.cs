@@ -31,4 +31,14 @@ public interface ISubmissionRepository : IRepository<Submission>
     /// Whether the student has made any submission.
     /// </summary>
     Task<bool> AnyForStudentAsync(int studentId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gets a submission (read-only) with its student, assignment and course, files, grade with graded criteria, and feedback loaded.
+    /// </summary>
+    Task<Submission?> GetWithDetailsAsync(int id, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Tracks uploaded files for removal.
+    /// </summary>
+    void RemoveFiles(IEnumerable<SubmissionFile> files);
 }

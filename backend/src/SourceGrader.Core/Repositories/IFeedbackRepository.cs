@@ -1,4 +1,4 @@
-using SourceGrader.Core.Entities;
+﻿using SourceGrader.Core.Entities;
 
 namespace SourceGrader.Core.Repositories;
 
@@ -21,4 +21,14 @@ public interface IFeedbackRepository : IRepository<Feedback>
     /// Tracks the feedback together with its SubmissionFeedback link to the submission.
     /// </summary>
     void AddForSubmission(Feedback feedback, int submissionId);
+
+    /// <summary>
+    /// Gets a feedback entry (tracked) with its submission, assignment, and course loaded.
+    /// </summary>
+    Task<Feedback?> GetWithSubmissionAsync(int id, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Tracks all feedback left on a submission for removal.
+    /// </summary>
+    Task RemoveBySubmissionIdAsync(int submissionId, CancellationToken cancellationToken = default);
 }

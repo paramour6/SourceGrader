@@ -23,7 +23,7 @@ export function LoginPage() {
 
   const state = (location.state ?? {}) as LoginLocationState
 
-  if (isAuthenticated) return <Navigate to={state.from ?? '/'} replace />
+  if (isAuthenticated) return <Navigate to={logoutMessage ? (state.from ?? '/') : '/'} replace />
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()

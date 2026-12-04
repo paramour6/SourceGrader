@@ -1,6 +1,12 @@
-using SourceGrader.Core.Entities;
-
 namespace SourceGrader.Api.Services;
+
+/// <summary>
+/// The points an instructor awards for one rubric criteria.
+/// </summary>
+/// <param name="RubricCriteriaId">The rubric criteria being scored.</param>
+/// <param name="PointsReceived">The points awarded, from 0 to the criteria's worth.</param>
+/// <param name="Message">An optional comment on the score.</param>
+public record CriteriaScore(int RubricCriteriaId, int PointsReceived, string? Message);
 
 /// <summary>
 /// Business operations for grading submissions.
@@ -8,32 +14,8 @@ namespace SourceGrader.Api.Services;
 public interface IGradingService
 {
     /// <summary>
-    /// Gets the grade of a submission, or null if it has not been graded.
+    /// Grades a submission against its assignment's rubric (replacing an earlier grade). Every rubric criteria
+    /// must be scored exactly once. Only the course's instructor may do this.
     /// </summary>
-    Task<GradedAssignment?> GetForSubmissionAsync(int submissionId, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Gets the grades of all submissions for an assignment.
-    /// </summary>
-    Task<IReadOnlyList<GradedAssignment>> GetForAssignmentAsync(int assignmentId, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Gets the grades received by a student.
-    /// </summary>
-    Task<IReadOnlyList<GradedAssignment>> GetForStudentAsync(int studentId, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Grades a submission in one transaction: inserts the graded criteria, then the graded assignment, then links them.
-    /// </summary>
-    Task<GradedAssignment> GradeSubmissionAsync(int submissionId, IReadOnlyList<GradedCriteria> gradedCriteria, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Replaces the graded criteria of an already graded submission.
-    /// </summary>
-    Task<GradedAssignment> UpdateGradeAsync(int submissionId, IReadOnlyList<GradedCriteria> gradedCriteria, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Removes the grade of a submission.
-    /// </summary>
-    Task DeleteGradeAsync(int submissionId, CancellationToken cancellationToken = default);
+    Task GradeSubmissionAsync(int instructorId, int submissionId, IReadOnlyList<CriteriaScore> scores, CancellationToken cancellationToken = default);
 }

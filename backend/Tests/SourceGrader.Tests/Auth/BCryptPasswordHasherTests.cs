@@ -4,7 +4,9 @@ using SourceGrader.Core.Entities;
 
 namespace SourceGrader.Tests.Auth;
 
-/// <summary>Unit tests for BCryptPasswordHasher.</summary>
+/// <summary>
+/// Unit tests for BCryptPasswordHasher.
+/// </summary>
 public class BCryptPasswordHasherTests
 {
     private readonly BCryptPasswordHasher _hasher = new();

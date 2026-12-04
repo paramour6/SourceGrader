@@ -15,7 +15,9 @@ namespace SourceGrader.Api.Controllers;
 [Route("api/courses")]
 public class CourseController(ICourseService courseService, ILogger<CourseController> logger) : ControllerBase
 {
-    /// <summary>Whether the caller has the Instructor role.</summary>
+    /// <summary>
+    /// Whether the caller has the Instructor role.
+    /// </summary>
     private bool IsInstructor => User.IsInRole(nameof(UserRole.Instructor));
 
     /// <summary>
@@ -81,13 +83,12 @@ public class CourseController(ICourseService courseService, ILogger<CourseContro
     }
 
     /// <summary>
-    /// Lists the students enrolled in a course the caller teaches.
+    /// Lists the students enrolled in a course the caller teaches or is enrolled in.
     /// </summary>
     [HttpGet("{id:int}/students")]
-    [Authorize(Policy = Policies.InstructorOnly)]
     public async Task<ActionResult<IReadOnlyList<UserDto>>> GetStudents(int id, CancellationToken cancellationToken)
     {
-        // Also verifies that the caller owns the course.
+        // Also verifies that the caller owns or is enrolled in the course.
         await courseService.GetForUserAsync(User.GetUserId(), id, cancellationToken);
 
         var students = await courseService.GetStudentsAsync(id, cancellationToken);

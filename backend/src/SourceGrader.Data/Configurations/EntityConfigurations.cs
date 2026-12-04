@@ -145,6 +145,27 @@ public class SubmissionConfiguration : IEntityTypeConfiguration<Submission>
 }
 
 /// <summary>
+/// Fluent API configuration for the SubmissionFile entity.
+/// </summary>
+public class SubmissionFileConfiguration : IEntityTypeConfiguration<SubmissionFile>
+{
+    /// <summary>
+    /// Configures column lengths, a unique path per submission, and the cascading submission relationship.
+    /// </summary>
+    public void Configure(EntityTypeBuilder<SubmissionFile> b)
+    {
+        b.Property(x => x.Path).HasMaxLength(500);
+        b.Property(x => x.BlobName).HasMaxLength(800);
+        b.HasIndex(x => new { x.SubmissionId, x.Path }).IsUnique();
+
+        b.HasOne(x => x.Submission)
+            .WithMany(s => s.Files)
+            .HasForeignKey(x => x.SubmissionId)
+            .OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+/// <summary>
 /// Fluent API configuration for the SubmissionFeedback entity.
 /// </summary>
 public class SubmissionFeedbackConfiguration : IEntityTypeConfiguration<SubmissionFeedback>
@@ -223,5 +244,31 @@ public class GradedAssignmentCriteriaConfiguration : IEntityTypeConfiguration<Gr
             .WithMany(g => g.GradedAssignmentCriterias)
             .HasForeignKey(x => x.GradedAssignmentId)
             .OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+/// <summary>
+/// Fluent API configuration for the Message entity.
+/// </summary>
+public class MessageConfiguration : IEntityTypeConfiguration<Message>
+{
+    /// <summary>
+    /// Configures the text length, lookup indexes, and the restricted sender and recipient relationships.
+    /// </summary>
+    public void Configure(EntityTypeBuilder<Message> b)
+    {
+        b.Property(x => x.Text).HasMaxLength(2500);
+        b.HasIndex(x => new { x.SenderId, x.RecipientId, x.Id });
+        b.HasIndex(x => new { x.RecipientId, x.SenderId, x.IsRead });
+
+        b.HasOne(x => x.Sender)
+            .WithMany()
+            .HasForeignKey(x => x.SenderId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        b.HasOne(x => x.Recipient)
+            .WithMany()
+            .HasForeignKey(x => x.RecipientId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

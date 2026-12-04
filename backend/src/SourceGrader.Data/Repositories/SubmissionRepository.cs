@@ -13,7 +13,10 @@ public class SubmissionRepository(SourceGraderDbContext context) : Repository<Su
     /// Gets the student's submission for an assignment.
     /// </summary>
     public async Task<Submission?> GetByStudentAndAssignmentAsync(int studentId, int assignmentId, CancellationToken cancellationToken = default)
-        => await Set.FirstOrDefaultAsync(s => s.StudentId == studentId && s.AssignmentId == assignmentId, cancellationToken);
+        => await Set
+            .Include(s => s.Files)
+            .Include(s => s.GradedAssignment)
+            .FirstOrDefaultAsync(s => s.StudentId == studentId && s.AssignmentId == assignmentId, cancellationToken);
 
     /// <summary>
     /// Gets all submissions for an assignment with their students, oldest first.
@@ -21,6 +24,8 @@ public class SubmissionRepository(SourceGraderDbContext context) : Repository<Su
     public async Task<IReadOnlyList<Submission>> GetByAssignmentIdAsync(int assignmentId, CancellationToken cancellationToken = default)
         => await Set.AsNoTracking()
             .Include(s => s.Student)
+            .Include(s => s.Files)
+            .Include(s => s.GradedAssignment)
             .Where(s => s.AssignmentId == assignmentId)
             .OrderBy(s => s.Date)
             .ToListAsync(cancellationToken);
@@ -31,6 +36,8 @@ public class SubmissionRepository(SourceGraderDbContext context) : Repository<Su
     public async Task<IReadOnlyList<Submission>> GetByStudentIdAsync(int studentId, CancellationToken cancellationToken = default)
         => await Set.AsNoTracking()
             .Include(s => s.Assignment)
+            .Include(s => s.Files)
+            .Include(s => s.GradedAssignment)
             .Where(s => s.StudentId == studentId)
             .OrderByDescending(s => s.Date)
             .ToListAsync(cancellationToken);
@@ -40,6 +47,29 @@ public class SubmissionRepository(SourceGraderDbContext context) : Repository<Su
     /// </summary>
     public async Task<bool> AnyForAssignmentAsync(int assignmentId, CancellationToken cancellationToken = default)
         => await Set.AnyAsync(s => s.AssignmentId == assignmentId, cancellationToken);
+
+    /// <summary>
+    /// Whether the student has made any submission.
+    /// </summary>
+    /// <summary>
+    /// Gets a submission (read-only) with its student, assignment and course, files, grade, and feedback loaded.
+    /// </summary>
+    public async Task<Submission?> GetWithDetailsAsync(int id, CancellationToken cancellationToken = default)
+        => await Set.AsNoTracking().AsSplitQuery()
+            .Include(s => s.Student)
+            .Include(s => s.Assignment).ThenInclude(a => a.Course)
+            .Include(s => s.Files)
+            .Include(s => s.GradedAssignment!)
+                .ThenInclude(g => g.GradedAssignmentCriterias)
+                    .ThenInclude(gac => gac.GradedCriteria)
+                        .ThenInclude(gc => gc.RubricCriteria)
+            .Include(s => s.SubmissionFeedbacks).ThenInclude(sf => sf.Feedback)
+            .FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
+
+    /// <summary>
+    /// Tracks uploaded files for removal.
+    /// </summary>
+    public void RemoveFiles(IEnumerable<SubmissionFile> files) => Context.SubmissionFiles.RemoveRange(files);
 
     /// <summary>
     /// Whether the student has made any submission.

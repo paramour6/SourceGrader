@@ -202,6 +202,11 @@ public class UserService(IUnitOfWork unitOfWork, IPasswordHasher<User> passwordH
             throw new ConflictException("A student with submissions cannot be deleted.");
         }
 
+        if (await unitOfWork.Messages.AnyForUserAsync(id, cancellationToken))
+        {
+            throw new ConflictException("A user with messages cannot be deleted.");
+        }
+
         // Enrollments are removed by cascade.
         unitOfWork.Users.Remove(user);
         await unitOfWork.SaveChangesAsync(cancellationToken);

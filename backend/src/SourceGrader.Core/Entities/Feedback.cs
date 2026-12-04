@@ -26,6 +26,17 @@ public class Feedback
     public int? LineEnd { get; set; }
 
     /// <summary>
+    /// The first character (1-based) on LineStart the feedback applies to, or null when it applies to whole lines.
+    /// Only set together with a single-line range.
+    /// </summary>
+    public int? ColumnStart { get; set; }
+
+    /// <summary>
+    /// The last character (1-based, inclusive) on LineStart the feedback applies to, or null when it applies to whole lines.
+    /// </summary>
+    public int? ColumnEnd { get; set; }
+
+    /// <summary>
     /// The feedback message.
     /// </summary>
     public string Message { get; set; } = string.Empty;

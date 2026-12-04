@@ -7,7 +7,9 @@ using SourceGrader.Tests.Fixtures;
 
 namespace SourceGrader.Tests.Integration;
 
-/// <summary>Integration tests for the course endpoints.</summary>
+/// <summary>
+/// Integration tests for the course endpoints.
+/// </summary>
 public class CourseIntegrationTests(DatabaseFixture fixture) : IntegrationTestBase(fixture)
 {
     [Fact]
@@ -33,7 +35,7 @@ public class CourseIntegrationTests(DatabaseFixture fixture) : IntegrationTestBa
 
         var roster = await ReadAsync<List<UserDto>>(await instructor.Client.GetAsync($"/api/courses/{course.Id}/students"));
         Assert.Equal("joiner", Assert.Single(roster).Username);
-        Assert.Equal(HttpStatusCode.Forbidden, (await student.Client.GetAsync($"/api/courses/{course.Id}/students")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await student.Client.GetAsync($"/api/courses/{course.Id}/students")).StatusCode);
 
         await using var db = NewContext();
         var enrollment = await db.StudentCourses.SingleAsync();

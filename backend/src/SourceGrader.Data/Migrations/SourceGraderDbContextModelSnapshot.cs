@@ -108,6 +108,12 @@ namespace SourceGrader.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("ColumnEnd")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("ColumnStart")
+                        .HasColumnType("integer");
+
                     b.Property<string>("FileUrl")
                         .IsRequired()
                         .HasColumnType("text");
@@ -204,6 +210,40 @@ namespace SourceGrader.Data.Migrations
                     b.HasIndex("RubricCriteriaId");
 
                     b.ToTable("GradedCriterias");
+                });
+
+            modelBuilder.Entity("SourceGrader.Core.Entities.Message", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("RecipientId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SenderId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("SentAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(2500)
+                        .HasColumnType("character varying(2500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RecipientId", "SenderId", "IsRead");
+
+                    b.HasIndex("SenderId", "RecipientId", "Id");
+
+                    b.ToTable("Messages");
                 });
 
             modelBuilder.Entity("SourceGrader.Core.Entities.Rubric", b =>
@@ -333,6 +373,38 @@ namespace SourceGrader.Data.Migrations
                     b.ToTable("SubmissionFeedbacks");
                 });
 
+            modelBuilder.Entity("SourceGrader.Core.Entities.SubmissionFile", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("BlobName")
+                        .IsRequired()
+                        .HasMaxLength(800)
+                        .HasColumnType("character varying(800)");
+
+                    b.Property<string>("Path")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<long>("SizeBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("SubmissionId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SubmissionId", "Path")
+                        .IsUnique();
+
+                    b.ToTable("SubmissionFiles");
+                });
+
             modelBuilder.Entity("SourceGrader.Core.Entities.User", b =>
                 {
                     b.Property<int>("Id")
@@ -460,6 +532,25 @@ namespace SourceGrader.Data.Migrations
                     b.Navigation("RubricCriteria");
                 });
 
+            modelBuilder.Entity("SourceGrader.Core.Entities.Message", b =>
+                {
+                    b.HasOne("SourceGrader.Core.Entities.User", "Recipient")
+                        .WithMany()
+                        .HasForeignKey("RecipientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SourceGrader.Core.Entities.User", "Sender")
+                        .WithMany()
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Recipient");
+
+                    b.Navigation("Sender");
+                });
+
             modelBuilder.Entity("SourceGrader.Core.Entities.RubricCriteria", b =>
                 {
                     b.HasOne("SourceGrader.Core.Entities.Rubric", "Rubric")
@@ -528,6 +619,17 @@ namespace SourceGrader.Data.Migrations
                     b.Navigation("Submission");
                 });
 
+            modelBuilder.Entity("SourceGrader.Core.Entities.SubmissionFile", b =>
+                {
+                    b.HasOne("SourceGrader.Core.Entities.Submission", "Submission")
+                        .WithMany("Files")
+                        .HasForeignKey("SubmissionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Submission");
+                });
+
             modelBuilder.Entity("SourceGrader.Core.Entities.Assignment", b =>
                 {
                     b.Navigation("Submissions");
@@ -564,6 +666,8 @@ namespace SourceGrader.Data.Migrations
 
             modelBuilder.Entity("SourceGrader.Core.Entities.Submission", b =>
                 {
+                    b.Navigation("Files");
+
                     b.Navigation("GradedAssignment");
 
                     b.Navigation("SubmissionFeedbacks");

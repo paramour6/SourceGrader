@@ -45,6 +45,11 @@ public class SourceGraderDbContext(DbContextOptions<SourceGraderDbContext> optio
     public DbSet<Submission> Submissions => Set<Submission>();
 
     /// <summary>
+    /// The uploaded submission files table.
+    /// </summary>
+    public DbSet<SubmissionFile> SubmissionFiles => Set<SubmissionFile>();
+
+    /// <summary>
     /// The feedback table.
     /// </summary>
     public DbSet<Feedback> Feedbacks => Set<Feedback>();
@@ -70,6 +75,11 @@ public class SourceGraderDbContext(DbContextOptions<SourceGraderDbContext> optio
     public DbSet<GradedAssignmentCriteria> GradedAssignmentCriterias => Set<GradedAssignmentCriteria>();
 
     /// <summary>
+    /// The messages table.
+    /// </summary>
+    public DbSet<Message> Messages => Set<Message>();
+
+    /// <summary>
     /// Applies the entity configurations to the model.
     /// </summary>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -80,6 +90,8 @@ public class SourceGraderDbContext(DbContextOptions<SourceGraderDbContext> optio
         modelBuilder.ApplyConfiguration(new RubricCriteriaConfiguration());
         modelBuilder.ApplyConfiguration(new AssignmentConfiguration());
         modelBuilder.ApplyConfiguration(new SubmissionConfiguration());
+        modelBuilder.ApplyConfiguration(new MessageConfiguration());
+        modelBuilder.ApplyConfiguration(new SubmissionFileConfiguration());
         modelBuilder.ApplyConfiguration(new SubmissionFeedbackConfiguration());
         modelBuilder.ApplyConfiguration(new GradedAssignmentConfiguration());
         modelBuilder.ApplyConfiguration(new GradedCriteriaConfiguration());

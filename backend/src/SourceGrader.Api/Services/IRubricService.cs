@@ -3,42 +3,19 @@ using SourceGrader.Core.Entities;
 namespace SourceGrader.Api.Services;
 
 /// <summary>
-/// Business operations for rubrics and their criteria.
+/// Business operations for assignment rubrics.
 /// </summary>
 public interface IRubricService
 {
     /// <summary>
-    /// Gets a rubric by id, or null if it does not exist.
+    /// Gets the rubric (with its criteria) attached to an assignment, or null if there is none.
+    /// Only the course's instructor and enrolled students may do this.
     /// </summary>
-    Task<Rubric?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
+    Task<Rubric?> GetForAssignmentAsync(int userId, int assignmentId, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Gets the rubric attached to an assignment, or null if there is none.
+    /// Creates a rubric from the criteria and attaches it to the assignment. Only the course's instructor may do this,
+    /// and only when the assignment has no rubric yet.
     /// </summary>
-    Task<Rubric?> GetForAssignmentAsync(int assignmentId, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Creates a rubric (with its criteria) and attaches it to the assignment.
-    /// </summary>
-    Task<Rubric> CreateForAssignmentAsync(int assignmentId, Rubric rubric, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Deletes a rubric.
-    /// </summary>
-    Task DeleteAsync(int id, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Adds a criteria to an existing rubric.
-    /// </summary>
-    Task<RubricCriteria> AddCriteriaAsync(int rubricId, RubricCriteria criteria, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Updates a rubric criteria.
-    /// </summary>
-    Task UpdateCriteriaAsync(RubricCriteria criteria, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Removes a criteria from its rubric.
-    /// </summary>
-    Task RemoveCriteriaAsync(int criteriaId, CancellationToken cancellationToken = default);
+    Task<Rubric> CreateForAssignmentAsync(int instructorId, int assignmentId, IReadOnlyList<RubricCriteria> criteria, CancellationToken cancellationToken = default);
 }

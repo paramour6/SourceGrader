@@ -58,6 +58,28 @@ public class CourseRepository(SourceGraderDbContext context) : Repository<Course
         => await Context.StudentCourses.AnyAsync(sc => sc.CourseId == courseId && sc.StudentId == studentId, cancellationToken);
 
     /// <summary>
+    /// Gets the people the user may message: the instructors of a student's courses, or the students of an instructor's courses.
+    /// </summary>
+    public async Task<IReadOnlyList<User>> GetContactsAsync(int userId, UserRole role, CancellationToken cancellationToken = default)
+        => role == UserRole.Student
+            ? await Context.StudentCourses.AsNoTracking()
+                .Where(sc => sc.StudentId == userId)
+                .Select(sc => sc.Course.Instructor).Distinct()
+                .OrderBy(u => u.LastName).ThenBy(u => u.FirstName)
+                .ToListAsync(cancellationToken)
+            : await Context.StudentCourses.AsNoTracking()
+                .Where(sc => sc.Course.InstructorId == userId)
+                .Select(sc => sc.Student).Distinct()
+                .OrderBy(u => u.LastName).ThenBy(u => u.FirstName)
+                .ToListAsync(cancellationToken);
+
+    /// <summary>
+    /// Whether the student is enrolled in at least one course taught by the instructor.
+    /// </summary>
+    public async Task<bool> ShareCourseAsync(int studentId, int instructorId, CancellationToken cancellationToken = default)
+        => await Context.StudentCourses.AnyAsync(sc => sc.StudentId == studentId && sc.Course.InstructorId == instructorId, cancellationToken);
+
+    /// <summary>
     /// Tracks a new enrollment of the student in the course.
     /// </summary>
     public StudentCourse EnrollStudent(int courseId, int studentId)

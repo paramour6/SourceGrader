@@ -18,8 +18,13 @@ public abstract class ServiceTestBase
     protected Mock<IAssignmentRepository> Assignments { get; } = new();
     protected Mock<ISubmissionRepository> Submissions { get; } = new();
     protected Mock<IRubricRepository> Rubrics { get; } = new();
+    protected Mock<IMessageRepository> Messages { get; } = new();
+    protected Mock<IFeedbackRepository> Feedbacks { get; } = new();
+    protected Mock<IGradedAssignmentRepository> GradedAssignments { get; } = new();
 
-    /// <summary>Wires the mocked repositories into the mocked unit of work.</summary>
+    /// <summary>
+    /// Wires the mocked repositories into the mocked unit of work.
+    /// </summary>
     protected ServiceTestBase()
     {
         UnitOfWork.SetupGet(u => u.Users).Returns(Users.Object);
@@ -27,18 +32,27 @@ public abstract class ServiceTestBase
         UnitOfWork.SetupGet(u => u.Assignments).Returns(Assignments.Object);
         UnitOfWork.SetupGet(u => u.Submissions).Returns(Submissions.Object);
         UnitOfWork.SetupGet(u => u.Rubrics).Returns(Rubrics.Object);
+        UnitOfWork.SetupGet(u => u.Messages).Returns(Messages.Object);
+        UnitOfWork.SetupGet(u => u.Feedbacks).Returns(Feedbacks.Object);
+        UnitOfWork.SetupGet(u => u.GradedAssignments).Returns(GradedAssignments.Object);
     }
 
-    /// <summary>Verifies SaveChangesAsync was called the given number of times.</summary>
+    /// <summary>
+    /// Verifies SaveChangesAsync was called the given number of times.
+    /// </summary>
     protected void VerifySaved(Times times)
         => UnitOfWork.Verify(u => u.SaveChangesAsync(Ct), times);
 
-    /// <summary>Makes SaveChangesAsync throw a unique constraint violation.</summary>
+    /// <summary>
+    /// Makes SaveChangesAsync throw a unique constraint violation.
+    /// </summary>
     protected void SetupSaveThrowsUniqueViolation()
         => UnitOfWork.Setup(u => u.SaveChangesAsync(Ct))
             .ThrowsAsync(new UniqueConstraintViolationException("IX_Test", new Exception()));
 
-    /// <summary>Verifies the logger wrote exactly one entry at the given level.</summary>
+    /// <summary>
+    /// Verifies the logger wrote exactly one entry at the given level.
+    /// </summary>
     protected static void VerifyLogged<T>(Mock<ILogger<T>> logger, LogLevel level)
         => logger.Verify(l => l.Log(
             level,

@@ -11,7 +11,9 @@ using SourceGrader.Tests.Fixtures;
 
 namespace SourceGrader.Tests.Integration;
 
-/// <summary>Integration tests for the account endpoints.</summary>
+/// <summary>
+/// Integration tests for the account endpoints.
+/// </summary>
 public class AccountIntegrationTests(DatabaseFixture fixture) : IntegrationTestBase(fixture)
 {
     [Fact]

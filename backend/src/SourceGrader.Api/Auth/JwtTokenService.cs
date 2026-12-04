@@ -12,7 +12,9 @@ namespace SourceGrader.Api.Auth;
 /// </summary>
 public class JwtTokenService(IOptions<JwtOptions> options, TimeProvider timeProvider) : IJwtTokenService
 {
-    /// <summary>Claim type holding the user's role; configured as the role claim type on validation.</summary>
+    /// <summary>
+    /// Claim type holding the user's role; configured as the role claim type on validation.
+    /// </summary>
     public const string RoleClaim = "role";
 
     private readonly JsonWebTokenHandler _handler = new();

@@ -45,6 +45,11 @@ public class UnitOfWork(SourceGraderDbContext context) : IUnitOfWork
     public IGradedAssignmentRepository GradedAssignments { get; } = new GradedAssignmentRepository(context);
 
     /// <summary>
+    /// The message repository.
+    /// </summary>
+    public IMessageRepository Messages { get; } = new MessageRepository(context);
+
+    /// <summary>
     /// Saves all tracked changes, translating unique violations into UniqueConstraintViolationException.
     /// </summary>
     public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)

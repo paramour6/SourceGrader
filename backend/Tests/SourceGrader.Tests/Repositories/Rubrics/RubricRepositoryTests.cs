@@ -5,10 +5,14 @@ using SourceGrader.Tests.Fixtures;
 
 namespace SourceGrader.Tests.Repositories.Rubrics;
 
-/// <summary>Tests for RubricRepository against the test database.</summary>
+/// <summary>
+/// Tests for RubricRepository against the test database.
+/// </summary>
 public class RubricRepositoryTests(DatabaseFixture fixture) : RepositoryTestBase(fixture)
 {
-    /// <summary>Creates the repository under test over the test context.</summary>
+    /// <summary>
+    /// Creates the repository under test over the test context.
+    /// </summary>
     private RubricRepository Repo => new(Context);
 
     [Fact]

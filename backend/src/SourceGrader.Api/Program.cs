@@ -9,6 +9,7 @@ using Microsoft.IdentityModel.Tokens;
 using SourceGrader.Api.Auth;
 using SourceGrader.Api.Infrastructure;
 using SourceGrader.Api.Services;
+using SourceGrader.Api.Services.Storage;
 using SourceGrader.Core.Entities;
 using SourceGrader.Core.Repositories;
 using SourceGrader.Data;
@@ -30,6 +31,7 @@ builder.Services.AddDbContext<SourceGraderDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
 
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+builder.Services.AddSingleton<IFileStorage, AzureBlobFileStorage>();
 builder.Services.AddScoped<IPasswordHasher<User>, BCryptPasswordHasher>();
 
 builder.Services.AddOptions<JwtOptions>()
@@ -72,6 +74,7 @@ builder.Services.AddScoped<ISubmissionService, SubmissionService>();
 builder.Services.AddScoped<IRubricService, RubricService>();
 builder.Services.AddScoped<IFeedbackService, FeedbackService>();
 builder.Services.AddScoped<IGradingService, GradingService>();
+builder.Services.AddScoped<IMessageService, MessageService>();
 
 var app = builder.Build();
 
@@ -87,6 +90,6 @@ app.MapControllers();
 app.Run();
 
 /// <summary>
-/// Application entry point; exposed as partial so integration tests can reference it.
+/// Application entry point exposed as partial so integration tests can reference it.
 /// </summary>
 public partial class Program;

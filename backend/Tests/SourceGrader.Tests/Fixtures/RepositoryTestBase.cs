@@ -11,16 +11,22 @@ public abstract class RepositoryTestBase(DatabaseFixture fixture) : IAsyncLifeti
 {
     protected SourceGraderDbContext Context { get; private set; } = null!;
 
-    /// <summary>Creates a fresh context for reading back persisted data.</summary>
+    /// <summary>
+    /// Creates a fresh context for reading back persisted data.
+    /// </summary>
     protected SourceGraderDbContext NewContext() => fixture.CreateContext();
 
-    /// <summary>Resets the database and opens the test's context.</summary>
+    /// <summary>
+    /// Resets the database and opens the test's context.
+    /// </summary>
     public async Task InitializeAsync()
     {
         await fixture.ResetAsync();
         Context = fixture.CreateContext();
     }
 
-    /// <summary>Disposes the test's context.</summary>
+    /// <summary>
+    /// Disposes the test's context.
+    /// </summary>
     public async Task DisposeAsync() => await Context.DisposeAsync();
 }

@@ -5,10 +5,14 @@ using SourceGrader.Tests.Fixtures;
 
 namespace SourceGrader.Tests.Repositories.Courses;
 
-/// <summary>Tests for CourseRepository against the test database.</summary>
+/// <summary>
+/// Tests for CourseRepository against the test database.
+/// </summary>
 public class CourseRepositoryTests(DatabaseFixture fixture) : RepositoryTestBase(fixture)
 {
-    /// <summary>Creates the repository under test over the test context.</summary>
+    /// <summary>
+    /// Creates the repository under test over the test context.
+    /// </summary>
     private CourseRepository Repo => new(Context);
 
     [Fact]

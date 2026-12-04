@@ -10,10 +10,14 @@ public static class Make
 {
     private static int _counter;
 
-    /// <summary>Returns the next unique number used to keep generated values distinct.</summary>
+    /// <summary>
+    /// Returns the next unique number used to keep generated values distinct.
+    /// </summary>
     private static int Next() => Interlocked.Increment(ref _counter);
 
-    /// <summary>Builds a User with unique defaults for the given role.</summary>
+    /// <summary>
+    /// Builds a User with unique defaults for the given role.
+    /// </summary>
     public static User User(UserRole role = UserRole.Student, string? username = null)
     {
         var n = Next();
@@ -30,7 +34,9 @@ public static class Make
         };
     }
 
-    /// <summary>Builds a Course owned by the given instructor.</summary>
+    /// <summary>
+    /// Builds a Course owned by the given instructor.
+    /// </summary>
     public static Course Course(int instructorId, string? code = null)
     {
         var n = Next();
@@ -43,7 +49,9 @@ public static class Make
         };
     }
 
-    /// <summary>Builds an Assignment for the given course, ending in a week unless specified.</summary>
+    /// <summary>
+    /// Builds an Assignment for the given course, ending in a week unless specified.
+    /// </summary>
     public static Assignment Assignment(int courseId, DateTime? endDate = null, int? rubricId = null)
     {
         var end = endDate ?? DateTime.UtcNow.AddDays(7);
@@ -64,7 +72,9 @@ public static class Make
 /// </summary>
 public static class Seed
 {
-    /// <summary>Persists and returns a new User.</summary>
+    /// <summary>
+    /// Persists and returns a new User.
+    /// </summary>
     public static async Task<User> UserAsync(SourceGraderDbContext db, UserRole role = UserRole.Student, string? username = null)
     {
         var user = Make.User(role, username);
@@ -73,7 +83,9 @@ public static class Seed
         return user;
     }
 
-    /// <summary>Persists and returns a new Course for the instructor.</summary>
+    /// <summary>
+    /// Persists and returns a new Course for the instructor.
+    /// </summary>
     public static async Task<Course> CourseAsync(SourceGraderDbContext db, User instructor, string? code = null)
     {
         var course = Make.Course(instructor.Id, code);
@@ -82,7 +94,9 @@ public static class Seed
         return course;
     }
 
-    /// <summary>Persists and returns a new Assignment, optionally linked to a rubric.</summary>
+    /// <summary>
+    /// Persists and returns a new Assignment, optionally linked to a rubric.
+    /// </summary>
     public static async Task<Assignment> AssignmentAsync(SourceGraderDbContext db, Course course, DateTime? endDate = null, Rubric? rubric = null)
     {
         var assignment = Make.Assignment(course.Id, endDate, rubric?.Id);
@@ -91,7 +105,9 @@ public static class Seed
         return assignment;
     }
 
-    /// <summary>Persists an enrollment of the student in the course.</summary>
+    /// <summary>
+    /// Persists an enrollment of the student in the course.
+    /// </summary>
     public static async Task<StudentCourse> EnrollAsync(SourceGraderDbContext db, Course course, User student)
     {
         var enrollment = new StudentCourse { CourseId = course.Id, StudentId = student.Id };
@@ -100,7 +116,9 @@ public static class Seed
         return enrollment;
     }
 
-    /// <summary>Persists and returns a Submission by the student for the assignment.</summary>
+    /// <summary>
+    /// Persists and returns a Submission by the student for the assignment.
+    /// </summary>
     public static async Task<Submission> SubmissionAsync(SourceGraderDbContext db, User student, Assignment assignment, DateTime? date = null)
     {
         var submission = new Submission
@@ -115,7 +133,9 @@ public static class Seed
         return submission;
     }
 
-    /// <summary>Persists and returns a Rubric with the given number of criteria.</summary>
+    /// <summary>
+    /// Persists and returns a Rubric with the given number of criteria.
+    /// </summary>
     public static async Task<Rubric> RubricAsync(SourceGraderDbContext db, int criteriaCount = 0)
     {
         var rubric = new Rubric { PointsTotal = criteriaCount * 10 };

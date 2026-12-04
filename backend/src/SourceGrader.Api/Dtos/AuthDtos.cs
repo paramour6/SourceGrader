@@ -8,28 +8,44 @@ namespace SourceGrader.Api.Dtos;
 /// </summary>
 public class RegisterRequest
 {
-    /// <summary>The user's first name.</summary>
+    /// <summary>
+    /// The user's first name.
+    /// </summary>
     [Required] public string FirstName { get; set; } = string.Empty;
 
-    /// <summary>The user's last name.</summary>
+    /// <summary>
+    /// The user's last name.
+    /// </summary>
     [Required] public string LastName { get; set; } = string.Empty;
 
-    /// <summary>The desired unique username.</summary>
+    /// <summary>
+    /// The desired unique username.
+    /// </summary>
     [Required] public string Username { get; set; } = string.Empty;
 
-    /// <summary>The user's email address.</summary>
+    /// <summary>
+    /// The user's email address.
+    /// </summary>
     [Required] public string EmailAddress { get; set; } = string.Empty;
 
-    /// <summary>The plain-text password, hashed by the service.</summary>
+    /// <summary>
+    /// The plain-text password, hashed by the service.
+    /// </summary>
     [Required] public string Password { get; set; } = string.Empty;
 
-    /// <summary>"Student" or "Instructor".</summary>
+    /// <summary>
+    /// "Student" or "Instructor".
+    /// </summary>
     [Required] public UserRole? Role { get; set; }
 
-    /// <summary>Instructors only; ignored for students.</summary>
+    /// <summary>
+    /// Instructors only; ignored for students.
+    /// </summary>
     public string? Department { get; set; }
 
-    /// <summary>Students only; ignored for instructors.</summary>
+    /// <summary>
+    /// Students only; ignored for instructors.
+    /// </summary>
     public string? Major { get; set; }
 }
 
@@ -38,10 +54,14 @@ public class RegisterRequest
 /// </summary>
 public class LoginRequest
 {
-    /// <summary>Username (an email address is also accepted).</summary>
+    /// <summary>
+    /// Username (an email address is also accepted).
+    /// </summary>
     [Required] public string Username { get; set; } = string.Empty;
 
-    /// <summary>The plain-text password.</summary>
+    /// <summary>
+    /// The plain-text password.
+    /// </summary>
     [Required] public string Password { get; set; } = string.Empty;
 }
 

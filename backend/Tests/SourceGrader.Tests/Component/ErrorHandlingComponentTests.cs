@@ -13,7 +13,9 @@ namespace SourceGrader.Tests.Component;
 /// </summary>
 public class ErrorHandlingComponentTests(DatabaseFixture fixture) : IntegrationTestBase(fixture)
 {
-    /// <summary>Asserts the response is a ProblemDetails with the given status, title and detail.</summary>
+    /// <summary>
+    /// Asserts the response is a ProblemDetails with the given status, title and detail.
+    /// </summary>
     private static async Task AssertProblemAsync(HttpResponseMessage response, HttpStatusCode status, string title, string detail)
     {
         Assert.Equal(status, response.StatusCode);

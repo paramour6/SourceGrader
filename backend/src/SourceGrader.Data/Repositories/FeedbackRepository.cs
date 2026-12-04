@@ -28,6 +28,25 @@ public class FeedbackRepository(SourceGraderDbContext context) : Repository<Feed
             .ToListAsync(cancellationToken);
 
     /// <summary>
+    /// Gets a feedback entry (tracked) with its submission, assignment, and course loaded.
+    /// </summary>
+    public async Task<Feedback?> GetWithSubmissionAsync(int id, CancellationToken cancellationToken = default)
+        => await Set
+            .Include(f => f.SubmissionFeedback!)
+                .ThenInclude(sf => sf.Submission)
+                    .ThenInclude(s => s.Assignment)
+                        .ThenInclude(a => a.Course)
+            .FirstOrDefaultAsync(f => f.Id == id, cancellationToken);
+
+    /// <summary>
+    /// Tracks all feedback left on a submission for removal (the SubmissionFeedback links cascade).
+    /// </summary>
+    public async Task RemoveBySubmissionIdAsync(int submissionId, CancellationToken cancellationToken = default)
+        => Set.RemoveRange(await Set
+            .Where(f => f.SubmissionFeedback!.SubmissionId == submissionId)
+            .ToListAsync(cancellationToken));
+
+    /// <summary>
     /// Tracks the feedback together with its link to the submission.
     /// </summary>
     public void AddForSubmission(Feedback feedback, int submissionId)

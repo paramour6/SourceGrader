@@ -6,7 +6,9 @@ using SourceGrader.Core.Entities;
 
 namespace SourceGrader.Tests.Auth;
 
-/// <summary>Unit tests for JwtTokenService.</summary>
+/// <summary>
+/// Unit tests for JwtTokenService.
+/// </summary>
 public class JwtTokenServiceTests
 {
     private static readonly JwtOptions Jwt = new()
@@ -19,7 +21,9 @@ public class JwtTokenServiceTests
 
     private static readonly DateTimeOffset Now = DateTimeOffset.UtcNow;
 
-    /// <summary>Builds the user tokens are created for.</summary>
+    /// <summary>
+    /// Builds the user tokens are created for.
+    /// </summary>
     private static User MakeUser() => new()
     {
         Id = 42,
@@ -28,11 +32,15 @@ public class JwtTokenServiceTests
         Role = UserRole.Instructor,
     };
 
-    /// <summary>Creates the service under test with a fixed clock.</summary>
+    /// <summary>
+    /// Creates the service under test with a fixed clock.
+    /// </summary>
     private static JwtTokenService MakeService()
         => new(Microsoft.Extensions.Options.Options.Create(Jwt), new FixedTimeProvider(Now));
 
-    /// <summary>Builds the token validation parameters matching the test options.</summary>
+    /// <summary>
+    /// Builds the token validation parameters matching the test options.
+    /// </summary>
     private static TokenValidationParameters Validation() => new()
     {
         ValidIssuer = Jwt.Issuer,
@@ -75,7 +83,9 @@ public class JwtTokenServiceTests
         Assert.False(validation.IsValid);
     }
 
-    /// <summary>A time provider that always returns the same time.</summary>
+    /// <summary>
+    /// A time provider that always returns the same time.
+    /// </summary>
     private sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider
     {
         public override DateTimeOffset GetUtcNow() => now;

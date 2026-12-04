@@ -8,7 +8,9 @@ using SourceGrader.Tests.Fixtures;
 
 namespace SourceGrader.Tests.Services.Users;
 
-/// <summary>Unit tests for UserService using a mocked unit of work and password hasher.</summary>
+/// <summary>
+/// Unit tests for UserService using a mocked unit of work and password hasher.
+/// </summary>
 public class UserServiceTests : ServiceTestBase
 {
     private const string ValidPassword = "Passw0rd!";
@@ -17,7 +19,9 @@ public class UserServiceTests : ServiceTestBase
     private readonly Mock<ILogger<UserService>> _logger = new();
     private readonly UserService _service;
 
-    /// <summary>Invalid registration inputs, each with the password to use.</summary>
+    /// <summary>
+    /// Invalid registration inputs, each with the password to use.
+    /// </summary>
     public static TheoryData<string, Action<User>, string> InvalidRegistrations => new()
     {
         { "blank first name", u => u.FirstName = " ", ValidPassword },
@@ -32,18 +36,24 @@ public class UserServiceTests : ServiceTestBase
         { "long password", u => { }, new string('x', 129) },
     };
 
-    /// <summary>Creates the service under test with a fake password hasher.</summary>
+    /// <summary>
+    /// Creates the service under test with a fake password hasher.
+    /// </summary>
     public UserServiceTests()
     {
         _hasher.Setup(h => h.HashPassword(It.IsAny<User>(), It.IsAny<string>())).Returns<User, string>((_, p) => $"hashed:{p}");
         _service = new UserService(UnitOfWork.Object, _hasher.Object, _logger.Object);
     }
 
-    /// <summary>Makes the hasher return the given verification result.</summary>
+    /// <summary>
+    /// Makes the hasher return the given verification result.
+    /// </summary>
     private void SetupVerify(PasswordVerificationResult result)
         => _hasher.Setup(h => h.VerifyHashedPassword(It.IsAny<User>(), It.IsAny<string>(), It.IsAny<string>())).Returns(result);
 
-    /// <summary>Makes the repository return a user with the given id and role.</summary>
+    /// <summary>
+    /// Makes the repository return a user with the given id and role.
+    /// </summary>
     private User SetupExistingUser(int id = 1, UserRole role = UserRole.Student)
     {
         var user = Make.User(role);

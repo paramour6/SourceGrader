@@ -9,7 +9,9 @@ namespace SourceGrader.Api.Auth;
 /// </summary>
 public class BCryptPasswordHasher : IPasswordHasher<User>
 {
-    /// <summary>BCrypt cost factor used when hashing passwords.</summary>
+    /// <summary>
+    /// BCrypt cost factor used when hashing passwords.
+    /// </summary>
     public const int WorkFactor = 12;
 
     /// <summary>

@@ -3,7 +3,9 @@ using SourceGrader.Core.Entities;
 
 namespace SourceGrader.Api.Dtos;
 
-/// <summary>Public view of a user; never includes the password hash.</summary>
+/// <summary>
+/// Public view of a user; never includes the password hash.
+/// </summary>
 public record UserDto(
     int Id,
     string FirstName,
@@ -19,22 +21,34 @@ public record UserDto(
 /// </summary>
 public class UpdateProfileRequest
 {
-    /// <summary>The user's first name.</summary>
+    /// <summary>
+    /// The user's first name.
+    /// </summary>
     [Required] public string FirstName { get; set; } = string.Empty;
 
-    /// <summary>The user's last name.</summary>
+    /// <summary>
+    /// The user's last name.
+    /// </summary>
     [Required] public string LastName { get; set; } = string.Empty;
 
-    /// <summary>The user's unique username.</summary>
+    /// <summary>
+    /// The user's unique username.
+    /// </summary>
     [Required] public string Username { get; set; } = string.Empty;
 
-    /// <summary>The user's email address.</summary>
+    /// <summary>
+    /// The user's email address.
+    /// </summary>
     [Required] public string EmailAddress { get; set; } = string.Empty;
 
-    /// <summary>Instructors only; ignored for students.</summary>
+    /// <summary>
+    /// Instructors only; ignored for students.
+    /// </summary>
     public string? Department { get; set; }
 
-    /// <summary>Students only; ignored for instructors.</summary>
+    /// <summary>
+    /// Students only; ignored for instructors.
+    /// </summary>
     public string? Major { get; set; }
 }
 
@@ -43,10 +57,14 @@ public class UpdateProfileRequest
 /// </summary>
 public class ChangePasswordRequest
 {
-    /// <summary>The user's current password, used for verification.</summary>
+    /// <summary>
+    /// The user's current password, used for verification.
+    /// </summary>
     [Required] public string CurrentPassword { get; set; } = string.Empty;
 
-    /// <summary>The new password to set.</summary>
+    /// <summary>
+    /// The new password to set.
+    /// </summary>
     [Required] public string NewPassword { get; set; } = string.Empty;
 }
 

@@ -19,13 +19,19 @@ public record CourseDto(
 /// </summary>
 public class CreateCourseRequest
 {
-    /// <summary>The course name.</summary>
+    /// <summary>
+    /// The course name.
+    /// </summary>
     [Required] public string Name { get; set; } = string.Empty;
 
-    /// <summary>Optional course description.</summary>
+    /// <summary>
+    /// Optional course description.
+    /// </summary>
     public string? Description { get; set; }
 
-    /// <summary>Optional department the course belongs to.</summary>
+    /// <summary>
+    /// Optional department the course belongs to.
+    /// </summary>
     public string? Department { get; set; }
 }
 
@@ -34,7 +40,9 @@ public class CreateCourseRequest
 /// </summary>
 public class JoinCourseRequest
 {
-    /// <summary>The course join code.</summary>
+    /// <summary>
+    /// The course join code.
+    /// </summary>
     [Required] public string Code { get; set; } = string.Empty;
 }
 
@@ -50,20 +58,58 @@ public record AssignmentDto(
     DateTime EndDate);
 
 /// <summary>
-/// A student's submission for an assignment, with its date and optional notes.
+/// Where a student's work on an assignment stands.
+/// </summary>
+public enum SubmissionStatus
+{
+    /// <summary>
+    /// The student has not submitted anything.
+    /// </summary>
+    NotSubmitted,
+
+    /// <summary>
+    /// The student has submitted and the instructor has not finished grading.
+    /// </summary>
+    Submitted,
+
+    /// <summary>
+    /// The instructor has graded the submission.
+    /// </summary>
+    Graded,
+}
+
+/// <summary>
+/// A student's submission for an assignment, with its date, notes, status, and the size of its files.
 /// </summary>
 public record SubmissionDto(
     int Id,
     int AssignmentId,
     DateTime Date,
-    string? Notes);
+    string? Notes,
+    SubmissionStatus Status,
+    int FileCount,
+    long TotalSizeBytes,
+    int? PointsReceived);
 
 /// <summary>
-/// Request body for submitting work for an assignment.
+/// Request body for submitting work for an assignment (sent as multipart form data).
+/// Zip files are expanded on the server; for other files Paths[i] is the relative path of Files[i].
 /// </summary>
 public class SubmitAssignmentRequest
 {
-    /// <summary>Optional notes from the student.</summary>
+    /// <summary>
+    /// The uploaded files and/or zip archives.
+    /// </summary>
+    public List<IFormFile> Files { get; set; } = [];
+
+    /// <summary>
+    /// The relative path of each file (same order as Files); the file name is used when missing.
+    /// </summary>
+    public List<string> Paths { get; set; } = [];
+
+    /// <summary>
+    /// Optional notes from the student.
+    /// </summary>
     [MaxLength(2000)] public string? Notes { get; set; }
 }
 
@@ -72,16 +118,24 @@ public class SubmitAssignmentRequest
 /// </summary>
 public class CreateAssignmentRequest
 {
-    /// <summary>The assignment name.</summary>
+    /// <summary>
+    /// The assignment name.
+    /// </summary>
     [Required] public string Name { get; set; } = string.Empty;
 
-    /// <summary>Optional assignment description.</summary>
+    /// <summary>
+    /// Optional assignment description.
+    /// </summary>
     public string? Description { get; set; }
 
-    /// <summary>When the assignment opens.</summary>
+    /// <summary>
+    /// When the assignment opens.
+    /// </summary>
     [Required] public DateTime? StartDate { get; set; }
 
-    /// <summary>When submissions close.</summary>
+    /// <summary>
+    /// When submissions close.
+    /// </summary>
     [Required] public DateTime? EndDate { get; set; }
 }
 
@@ -108,7 +162,17 @@ public static class CourseMapper
         submission.Id,
         submission.AssignmentId,
         submission.Date,
-        submission.Notes);
+        submission.Notes,
+        submission.StatusOf(),
+        submission.Files.Count,
+        submission.Files.Sum(f => f.SizeBytes),
+        submission.GradedAssignment?.TotalPointsReceived);
+
+    /// <summary>
+    /// Gets Graded when the submission has a grade, otherwise Submitted.
+    /// </summary>
+    public static SubmissionStatus StatusOf(this Submission submission)
+        => submission.GradedAssignment is null ? SubmissionStatus.Submitted : SubmissionStatus.Graded;
 
     /// <summary>
     /// Maps an assignment to a DTO.

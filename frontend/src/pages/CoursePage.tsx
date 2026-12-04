@@ -6,6 +6,7 @@ import { deleteCourse, getCourse, getCourseStudents, leaveCourse } from '../api/
 import { getMySubmissions } from '../api/submissions'
 import { useAuth } from '../auth/useAuth'
 import { CreateAssignmentForm } from '../components/CreateAssignmentForm'
+import { StatusBadge } from '../components/StatusBadge'
 import type { Assignment, Course, Submission, User } from '../types'
 import type { CourseContext } from './courseContext'
 
@@ -33,7 +34,7 @@ function CourseView({ courseId }: { courseId: number }) {
   const [addingAssignment, setAddingAssignment] = useState(false)
 
   const isInstructor = user?.role === 'Instructor'
-  const submittedIds = new Set(submissions.map((s) => s.assignmentId))
+  const statusByAssignment = new Map(submissions.map((s) => [s.assignmentId, s.status]))
 
   useEffect(() => {
     if (!token) return
@@ -41,7 +42,7 @@ function CourseView({ courseId }: { courseId: number }) {
     Promise.all([
       getCourse(token, courseId),
       getCourseAssignments(token, courseId),
-      isInstructor ? getCourseStudents(token, courseId) : Promise.resolve([] as User[]),
+      getCourseStudents(token, courseId),
             isInstructor ? Promise.resolve([] as Submission[]) : getMySubmissions(token, courseId),
     ])
             .then(([loadedCourse, loadedAssignments, loadedStudents, loadedSubmissions]) => {
@@ -116,11 +117,7 @@ function CourseView({ courseId }: { courseId: number }) {
                 <NavLink to={`assignments/${assignment.id}`} className="assignment-item">
                   <span className="assignment-name">{assignment.name}</span>
                   <span className="muted">Due {new Date(assignment.endDate).toLocaleString()}</span>
-                  {!isInstructor && (
-                    submittedIds.has(assignment.id)
-                      ? <span className="status-badge status-submitted">Submitted</span>
-                      : <span className="status-badge status-pending">Not submitted</span>
-                  )}
+                  {!isInstructor && <StatusBadge status={statusByAssignment.get(assignment.id) ?? 'NotSubmitted'} />}
                 </NavLink>
                 {isInstructor && (
                   <button type="button" className="button-icon" aria-label={`Delete ${assignment.name}`} title="Delete assignment" onClick={() => handleDeleteAssignment(assignment)}>
@@ -165,11 +162,11 @@ function CourseView({ courseId }: { courseId: number }) {
           </div>
         </div>
 
-        {isInstructor && (
+        {(
           <div className="card">
             <h2>Students ({students.length})</h2>
             {students.length === 0 ? (
-              <p className="muted">No students have joined yet. Share the join code above.</p>
+              <p className="muted">{isInstructor ? 'No students have joined yet. Share the join code above.' : 'No students have joined yet.'}</p>
             ) : (
               <ul className="roster">
                 {students.map((student) => (
