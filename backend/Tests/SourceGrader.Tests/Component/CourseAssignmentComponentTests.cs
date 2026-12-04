@@ -36,7 +36,7 @@ public class CourseAssignmentComponentTests(DatabaseFixture fixture) : Integrati
         var amyBrown = await SignUpAsync(UserRole.Student, firstName: "Amy", lastName: "Brown");
         var amyAdams = await SignUpAsync(UserRole.Student, firstName: "Amy", lastName: "Adams");
 
-        var padded = await zed.Client.PostAsJsonAsync("/api/courses/join", new { code = $" {zoology.Code.ToLowerInvariant()} " }, Json);
+        var padded = await zed.Client.PostAsJsonAsync("/api/courses/join", new { code = $" {zoology.Code!.ToLowerInvariant()} " }, Json);
         Assert.Equal(HttpStatusCode.OK, padded.StatusCode);
         Assert.Null((await ReadAsync<CourseDto>(padded)).Code);
         await JoinCourseAsync(amyBrown, zoology.Code);
