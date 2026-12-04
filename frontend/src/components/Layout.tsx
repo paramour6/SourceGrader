@@ -10,6 +10,7 @@ export function Layout() {
       <nav className="navbar">
         <Link to="/" className="navbar-brand">SourceGrader</Link>
         <div className="navbar-links">
+          <Link to="/">Courses</Link>
           {user?.role === 'Student' && <Link to="/join">Join Course</Link>}
           <Link to="/profile">Profile</Link>
         </div>
