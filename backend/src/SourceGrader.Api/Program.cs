@@ -82,6 +82,19 @@ app.UseExceptionHandler();
 
 app.UseHttpsRedirection();
 
+app.Use(async (context, next) =>
+{
+    if ((HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method))
+        && !context.Request.Path.StartsWithSegments("/api")
+        && !Path.HasExtension(context.Request.Path.Value))
+    {
+        context.Request.Path = "/index.html";
+    }
+
+    await next();
+});
+app.UseStaticFiles();
+
 app.UseAuthentication();
 app.UseAuthorization();
 
